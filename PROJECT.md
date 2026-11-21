@@ -1,6 +1,6 @@
 # Boardkit — project summary
 
-_Last updated: 2026-11-14, v0.0.108_
+_Last updated: 2026-11-21, v0.0.109_
 
 ## What it is
 
@@ -53,6 +53,9 @@ normalised state.
   (v0.0.107, gauntlet speed session Part 5). A board widget copied on the
   whiteboard is a new board ("X (copy)"): `readWhiteboardBoard`,
   `writeWhiteboardBoard`, `deleteWhiteboardBoard` (v0.0.108, Part 6).
+  On the whiteboard cards are picked and dragged by the whiteboard itself,
+  also from one board to another: `moveWhiteboardCards` makes the move here
+  (v0.0.109, gauntlet GT-6 step 1).
 - On the gauntlet whiteboard, Boardkit and Linkkit share one page: each
   tells the other of its own writes there (`store/storedHere.ts`,
   `app/whiteboard/bridge.ts`; the browser's `storage` event only reaches

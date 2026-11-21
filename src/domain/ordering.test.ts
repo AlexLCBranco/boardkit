@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { insertAt, moveBetweenLists, moveList, moveWithinList } from "./ordering";
+import { insertAt, moveBetweenLists, moveList, moveWithinList, placeCards } from "./ordering";
 import type { CardId, ListId } from "./types";
 
 const [a, b, c, d] = ["a", "b", "c", "d"] as CardId[];
@@ -61,5 +61,33 @@ describe("moveList", () => {
     const lists = ["l1", "l2", "l3"] as ListId[];
     expect(moveList(lists, lists[0], lists[2])).toEqual(["l2", "l3", "l1"]);
     expect(moveList(lists, lists[1], lists[1])).toBe(lists);
+  });
+});
+
+describe("placeCards", () => {
+  const order = { [todo]: [a, b, c], [done]: [d] } as Record<ListId, readonly CardId[]>;
+
+  it("moves several cards, in the order given, to a place in another list", () => {
+    expect(placeCards(order, [c, a], done, 0)).toEqual({ [todo]: [b], [done]: [c, a, d] });
+    expect(placeCards(order, [a], done, 9)).toEqual({ [todo]: [b, c], [done]: [d, a] });
+  });
+
+  it("counts the place without the moved cards when reordering one list", () => {
+    expect(placeCards(order, [a], todo, 2)?.[todo]).toEqual([b, c, a]);
+    expect(placeCards(order, [a, c], todo, 1)?.[todo]).toEqual([b, a, c]);
+  });
+
+  it("gathers cards from several lists", () => {
+    expect(placeCards(order, [d, b], todo, 0)).toEqual({ [todo]: [d, b, a, c], [done]: [] });
+  });
+
+  it("returns the same object when nothing changes, and keeps untouched lists", () => {
+    expect(placeCards(order, [a], todo, 0)).toBe(order);
+    expect(placeCards(order, ["nope" as CardId], done, 0)).toBe(order);
+    expect(placeCards(order, [a], todo, 1)?.[done]).toBe(order[done]);
+  });
+
+  it("returns null for a list that is not there", () => {
+    expect(placeCards(order, [a], "gone" as ListId, 0)).toBeNull();
   });
 });

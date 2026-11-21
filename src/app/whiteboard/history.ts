@@ -56,7 +56,14 @@ export function openWhiteboardBoard(boardId: BoardId): void {
   const history = kept.get(boardId);
   if (history) {
     kept.delete(boardId);
-    useBoardStore.setState({ history });
+    // Given back, not made: no new step for whoever listens.
+    const was = stepping;
+    stepping = true;
+    try {
+      useBoardStore.setState({ history });
+    } finally {
+      stepping = was;
+    }
   }
 }
 

@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-11-21
+- Whiteboard card moves: the gauntlet picks and drags cards itself (v0.0.109)
+  Nothing changes on screen in Boardkit: the gauntlet whiteboard can now move cards inside a board and from one board to another.
+
 ## 2026-11-14
 - Whiteboard copies: read, write and delete a whole board for the gauntlet (v0.0.108)
 - On the gauntlet whiteboard a card under the pointer gets its hover look and its buttons (v0.0.107)

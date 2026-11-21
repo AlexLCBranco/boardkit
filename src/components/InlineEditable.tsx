@@ -227,6 +227,9 @@ export function InlineEditable({
         <div
           role="button"
           tabIndex={0}
+          // The text as shown, a click away from being edited: how the
+          // gauntlet whiteboard finds it (never by its label).
+          data-inline-display=""
           className={[styles.display, className].filter(Boolean).join(" ")}
           onClick={startEditing}
           onKeyDown={(event) => {
@@ -272,6 +275,7 @@ export function InlineEditable({
     return (
       <button
         type="button"
+        data-inline-display=""
         className={[
           styles.display,
           isPlaceholder && styles.placeholder,

@@ -7,9 +7,9 @@ import { settleCardDrag } from "../domain/cardDrag";
 import { listOfCard, withCollapsed } from "../domain/collapse";
 import { createBoardId, createCardId, createListId } from "../domain/ids";
 import { EMPTY_HISTORY, pushEntry, stepRedo, stepUndo, type BoardPatch, type History } from "../domain/history";
-import { isListFull } from "../domain/limits";
+import { cardRoom, isListFull, MAX_CARDS_PER_LIST } from "../domain/limits";
 import { mergeBoardLists, mergeBoards, sameValue, shareUnchanged } from "../domain/merge";
-import { insertAt, moveBetweenLists, moveList, moveWithinList } from "../domain/ordering";
+import { insertAt, moveBetweenLists, moveList, moveWithinList, placeCards } from "../domain/ordering";
 import { boardContent, type BackupBoard } from "../domain/persistence";
 import { createEmptyBoard, createSeedBoard } from "../domain/seed";
 import { moveTitleTextToThots, type ThotsSlot } from "../domain/thots";
@@ -135,6 +135,17 @@ export interface BoardActions {
       which shows no cards to drop between. Settles like `endCardDrag`; a
       full list refuses the card and the drag is rolled back instead. */
   endCardDragInto: (activeId: CardId, fromListId: ListId, toListId: ListId) => void;
+  /** Moves cards (in the order given) into `toListId` at `index`, which
+      counts that list's cards without the moved ones. One undo step. False
+      when nothing moved: no such list, no room in it, or already there. */
+  placeCards: (cardIds: readonly CardId[], toListId: ListId, index: number) => boolean;
+  /** Takes cards off the board for good (not to the trash): they are moving
+      to another board. One undo step. */
+  removeCards: (cardIds: readonly CardId[]) => void;
+  /** Puts cards from elsewhere into `listId` at `index`, all or none. A
+      card keeps its id unless this board already has one with it. One undo
+      step. Returns the ids they have here, or `null` when they don't fit. */
+  insertCards: (listId: ListId, index: number, cards: readonly Card[]) => readonly CardId[] | null;
   reorderLists: (activeId: ListId, overId: ListId) => void;
   setListColor: (listId: ListId, color: ItemColor | undefined) => void;
   setListIcon: (listId: ListId, icon: IconKey | undefined) => void;
@@ -576,6 +587,51 @@ export const useBoardStore = create<BoardStore>()(readOnlyGuard((set, get) => ({
       get().moveCardBetweenLists(activeId, fromListId, toListId, null);
     }
     get().endCardDrag(null);
+  },
+
+  placeCards: (cardIds, toListId, index) => {
+    const state = get();
+    if (state.cardDragOrigin) return false;
+    const cardOrder = placeCards(state.cardOrder, cardIds, toListId, index);
+    if (!cardOrder || cardOrder === state.cardOrder) return false;
+    const grew = cardOrder[toListId].length > state.cardOrder[toListId].length;
+    if (grew && cardOrder[toListId].length > MAX_CARDS_PER_LIST) return false;
+    const before = state.history;
+    set((s) => withHistory(s, { cardOrder }));
+    return get().history !== before;
+  },
+
+  removeCards: (cardIds) =>
+    set((state) => {
+      const gone = new Set(cardIds.filter((id) => state.cards[id]));
+      if (gone.size === 0) return state;
+      const cards = { ...state.cards };
+      for (const id of gone) delete cards[id];
+      const cardOrder: Record<ListId, readonly CardId[]> = {};
+      for (const listId of Object.keys(state.cardOrder) as ListId[]) {
+        const order = state.cardOrder[listId];
+        const kept = order.filter((id) => !gone.has(id));
+        cardOrder[listId] = kept.length === order.length ? order : kept;
+      }
+      const trash = state.trash.filter((entry) => !gone.has(entry.cardId));
+      return withHistory(state, { cards, cardOrder, ...(trash.length === state.trash.length ? {} : { trash }) });
+    }),
+
+  insertCards: (listId, index, cards) => {
+    const state = get();
+    const order = state.cardOrder[listId];
+    if (!order || !state.listOrder.includes(listId) || cards.length === 0 || cards.length > cardRoom(order)) return null;
+    const nextCards: Record<CardId, Card> = { ...state.cards };
+    const ids: CardId[] = [];
+    for (const card of cards) {
+      const id = nextCards[card.id] ? createCardId() : card.id;
+      nextCards[id] = { ...card, id };
+      ids.push(id);
+    }
+    const at = Math.min(Math.max(index, 0), order.length);
+    const before = state.history;
+    set((s) => withHistory(s, { cards: nextCards, cardOrder: { ...s.cardOrder, [listId]: [...order.slice(0, at), ...ids, ...order.slice(at)] } }));
+    return get().history !== before ? ids : null;
   },
 
   reorderLists: (activeId, overId) =>

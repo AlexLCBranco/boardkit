@@ -103,3 +103,43 @@ export function moveList(
   next.splice(toIndex, 0, moved);
   return next;
 }
+
+/**
+ * Puts `cardIds` (in that order) into `toListId` at `index`, taking them
+ * out of whatever lists hold them. `index` counts the destination's cards
+ * with the moved ones already gone: 0 is the top, past the end is the
+ * bottom. For a move of several cards at once, from one list or many (the
+ * gauntlet whiteboard, where cards are picked and dragged as objects).
+ *
+ * Returns the same object when nothing would change, and `null` when the
+ * destination is not there. Lists not touched keep their arrays.
+ */
+export function placeCards(
+  cardOrder: Readonly<Record<ListId, readonly CardId[]>>,
+  cardIds: readonly CardId[],
+  toListId: ListId,
+  index: number,
+): Readonly<Record<ListId, readonly CardId[]>> | null {
+  if (!cardOrder[toListId]) return null;
+  const moving = new Set(cardIds);
+  const present = new Set<CardId>();
+  const next: Record<ListId, readonly CardId[]> = {};
+  for (const listId of Object.keys(cardOrder) as ListId[]) {
+    const order = cardOrder[listId];
+    const kept = order.filter((id) => {
+      if (!moving.has(id)) return true;
+      present.add(id);
+      return false;
+    });
+    next[listId] = kept.length === order.length ? order : kept;
+  }
+  const placed = cardIds.filter((id, i) => present.has(id) && cardIds.indexOf(id) === i);
+  if (placed.length === 0) return cardOrder;
+  const rest = next[toListId];
+  const at = Math.min(Math.max(index, 0), rest.length);
+  const destination = [...rest.slice(0, at), ...placed, ...rest.slice(at)];
+  const before = cardOrder[toListId];
+  next[toListId] = destination.length === before.length && destination.every((id, i) => id === before[i]) ? before : destination;
+  const same = (Object.keys(cardOrder) as ListId[]).every((listId) => next[listId] === cardOrder[listId]);
+  return same ? cardOrder : next;
+}

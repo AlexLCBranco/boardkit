@@ -1419,3 +1419,17 @@ depends on it.
 - The gauntlet whiteboard sets and reads links of a board it only shows
   through `app/whiteboard/links.ts` (`setWhiteboardItemUrl`,
   `whiteboardItemUrl`, `useWhiteboardBoardUrl`), one undo step in the store.
+- On the gauntlet whiteboard a card is an object the whiteboard picks and
+  drags itself (gauntlet GT-6), so the move is not Boardkit's drag
+  transaction. `app/whiteboard/cards.ts` `moveWhiteboardCards` makes it:
+  inside one board with the store's `placeCards` (pure rule:
+  `domain/ordering.ts` `placeCards`, several cards, any lists, one undo
+  step); to another board with `insertCards` there and `removeCards` here
+  (off the board for good, NOT to its trash: it is a move), one undo step
+  in each board's history, which the whiteboard undoes together. Unlike
+  `sendCardToBoard` (copy, then trash), so undoing takes the card back out
+  of the other board. A card keeps its id on the other board unless that
+  board already has one with it. The title as shown carries
+  `data-inline-display` (`InlineEditable`), which is how the whiteboard
+  tells a press on the title (its own: pick, drag, double-click to type)
+  from a press on the card's other buttons (Boardkit's).
