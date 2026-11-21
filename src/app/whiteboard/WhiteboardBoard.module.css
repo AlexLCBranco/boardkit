@@ -86,3 +86,9 @@
   padding: var(--space-4);
   max-width: 320px;
 }
+
+/* One card on its own (WhiteboardCard.tsx): as wide as the box it is in. */
+.freeCard {
+  display: block;
+  width: 100%;
+}

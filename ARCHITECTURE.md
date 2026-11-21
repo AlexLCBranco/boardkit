@@ -1433,3 +1433,17 @@ depends on it.
   `data-inline-display` (`InlineEditable`), which is how the whiteboard
   tells a press on the title (its own: pick, drag, double-click to type)
   from a press on the card's other buttons (Boardkit's).
+- A card can live outside every list, on the gauntlet whiteboard's page
+  (gauntlet GT-6 step 2). `app/whiteboard/cards.ts`: `takeWhiteboardCards`
+  removes cards from a board with `removeCards` (off the board, NOT to its
+  trash; one undo step) and hands their records to the whiteboard, which
+  keeps them in its own page; `putWhiteboardCards` puts such records into a
+  list at a place with `insertCards` (one undo step; a new id only when the
+  board has that id). The records come back from outside (the whiteboard's
+  saves, backups, files), so they are read as a saved board's cards are
+  (`readWhiteboardCards`: `readBoard` over a one-list board, so unknown
+  colours, kinds and highlights are dropped, never the card).
+  `app/whiteboard/WhiteboardCard.tsx` draws one such card with the same
+  `CardItem`, from a read-only store holding only that card (no number, no
+  list colour, a check circle only if the card has a mark), `inert`: the
+  whiteboard picks and moves it.

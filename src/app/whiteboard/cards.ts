@@ -1,5 +1,7 @@
 import { cardRoom } from "../../domain/limits";
-import type { BoardId, CardId, ListId } from "../../domain/types";
+import { readBoard, serializeBoard } from "../../domain/persistence";
+import { createBoard } from "../../domain/seed";
+import type { BoardId, Card, CardId, ListId } from "../../domain/types";
 import { useBoardStore } from "../../store/boardStore";
 import { useEmbedStatus } from "../../store/embedStore";
 import { flushPersist } from "../../store/persistBoard";
@@ -69,4 +71,61 @@ export function whiteboardListRoom(boardId: string, listId: string): number {
   const state = useBoardStore.getState();
   const order = state.cardOrder[listId as ListId];
   return order && state.listOrder.includes(listId as ListId) ? cardRoom(order) : 0;
+}
+
+/** The cards among `data` (cards kept by the whiteboard, or read from one
+    of its files: not trusted) that Boardkit can read, each repaired as a
+    saved board's cards are on load. */
+export function readWhiteboardCards(data: readonly unknown[]): Card[] {
+  const listId = "free" as ListId;
+  const cards: Record<string, unknown> = {};
+  const order: string[] = [];
+  for (const item of data) {
+    const id = item && typeof item === "object" ? (item as { id?: unknown }).id : null;
+    if (typeof id !== "string" || !id || cards[id]) continue;
+    cards[id] = item;
+    order.push(id);
+  }
+  const empty = serializeBoard(createBoard([]), 0);
+  const read = readBoard({ ...empty, board: { ...empty.board, lists: { [listId]: { id: listId, title: "" } }, cards, listOrder: [listId], cardOrder: { [listId]: order } } });
+  if (read.status === "unreadable" || !read.board) return [];
+  const board = read.board;
+  return (board.cardOrder[listId] ?? []).map((id) => board.cards[id]).filter(Boolean);
+}
+
+/**
+ * Takes cards off a board for good (not to its trash) and hands them over:
+ * on the whiteboard a card dropped on the empty page leaves its list and
+ * lives on the page until it is dropped on a list again (gauntlet GT-6
+ * step 2). One undo step on the board. `null` when nothing was taken (none
+ * of them is in a list, the board can't be opened).
+ */
+export function takeWhiteboardCards(take: { readonly boardId: string; readonly cardIds: readonly string[] }): readonly Card[] | null {
+  if (!open(take.boardId as BoardId)) return null;
+  const state = useBoardStore.getState();
+  const inLists = new Set(state.listOrder.flatMap((id) => state.cardOrder[id] ?? []));
+  const cardIds = take.cardIds as readonly CardId[];
+  const cards = cardIds.filter((id, i) => inLists.has(id) && cardIds.indexOf(id) === i).map((id) => state.cards[id]);
+  if (cards.length === 0) return null;
+  const before = state.history;
+  state.removeCards(cards.map((card) => card.id));
+  if (useBoardStore.getState().history === before) return null;
+  flushPersist();
+  return cards;
+}
+
+/**
+ * Puts cards the whiteboard holds (`takeWhiteboardCards`) into a list, at a
+ * place. One undo step on the board. Returns the ids they have there (a
+ * card keeps its id unless the board has one with it), or `null` when
+ * nothing was put: the list is full or gone, no card could be read, the
+ * board can't be opened.
+ */
+export function putWhiteboardCards(put: { readonly boardId: string; readonly listId: string; readonly index: number; readonly cards: readonly unknown[] }): readonly string[] | null {
+  const cards = readWhiteboardCards(put.cards);
+  if (cards.length === 0 || !open(put.boardId as BoardId)) return null;
+  const ids = useBoardStore.getState().insertCards(put.listId as ListId, put.index, cards);
+  if (!ids) return null;
+  flushPersist();
+  return ids;
 }

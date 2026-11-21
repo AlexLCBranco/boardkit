@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-11-21
+- Whiteboard cards outside every list: the gauntlet takes a card off a board and puts it back (v0.0.110)
+  Nothing changes on screen in Boardkit: on the gauntlet whiteboard a card can now be dropped on the empty page (it leaves its board) and dropped on a list again.
 - Whiteboard card moves: the gauntlet picks and drags cards itself (v0.0.109)
   Nothing changes on screen in Boardkit: the gauntlet whiteboard can now move cards inside a board and from one board to another.
 

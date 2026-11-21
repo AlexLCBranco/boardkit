@@ -156,3 +156,76 @@ describe("moveWhiteboardCards, to another board", () => {
     expect(wb.steps).toEqual([]);
   });
 });
+
+describe("takeWhiteboardCards and putWhiteboardCards (a card out of every list, and back)", () => {
+  it("takes cards off the board, not to its trash, as one undo step", async () => {
+    const { a } = twoBoards();
+    const [todo] = a.listOrder;
+    const [rent, , milk] = a.cardOrder[todo];
+    const wb = await whiteboard();
+    const taken = wb.takeWhiteboardCards({ boardId: A, cardIds: [milk, rent] });
+    expect(taken?.map((card) => card.title)).toEqual(["Milk", "Rent"]);
+    expect(titles(A)).toEqual([["Bins"], ["Post"]]);
+    const left = readBoard(JSON.parse(localStorage.getItem(`boardkit:board:${A}`)!));
+    expect(left.status === "ok" && left.board.trash).toEqual([]);
+    expect(left.status === "ok" && Object.keys(left.board.cards).length).toBe(2);
+    expect(wb.steps).toEqual([`step:${A}`]);
+    expect(wb.undoBoard(A)).toBe(true);
+    expect(titles(A)).toEqual([["Rent", "Bins", "Milk"], ["Post"]]);
+    expect(wb.redoBoard(A)).toBe(true);
+    expect(titles(A)).toEqual([["Bins"], ["Post"]]);
+  });
+
+  it("takes nothing when no card is in a list", async () => {
+    twoBoards();
+    const wb = await whiteboard();
+    expect(wb.takeWhiteboardCards({ boardId: A, cardIds: ["nope"] })).toBeNull();
+    expect(wb.takeWhiteboardCards({ boardId: "gone", cardIds: ["nope"] })).toBeNull();
+    expect(wb.steps).toEqual([]);
+  });
+
+  it("puts a taken card into a list of another board at a place, with everything it had, as one undo step", async () => {
+    const coloured = createBoard([{ title: "To do", cards: ["Rent"] }]);
+    const rent = coloured.cardOrder[coloured.listOrder[0]][0];
+    const { b } = twoBoards({ ...coloured, cards: { [rent]: { ...coloured.cards[rent], color: "red", description: "by Friday", check: "green" } } });
+    const [doing] = b.listOrder;
+    const wb = await whiteboard();
+    // Kept by the whiteboard as plain data in between.
+    const kept = JSON.parse(JSON.stringify(wb.takeWhiteboardCards({ boardId: A, cardIds: [rent] })));
+    wb.steps.length = 0;
+    expect(wb.putWhiteboardCards({ boardId: B, listId: doing, index: 0, cards: kept })).toEqual([rent]);
+    expect(titles(B)).toEqual([["Rent", "Plan"]]);
+    const read = readBoard(JSON.parse(localStorage.getItem(`boardkit:board:${B}`)!));
+    expect(read.status === "ok" && read.board.cards[rent]).toEqual({ id: rent, title: "Rent", color: "red", description: "by Friday", check: "green" });
+    expect(wb.steps).toEqual([`step:${B}`]);
+    expect(wb.undoBoard(B)).toBe(true);
+    expect(titles(B)).toEqual([["Plan"]]);
+  });
+
+  it("gives a put card a new id when the board has one with that id", async () => {
+    const { a } = twoBoards();
+    const [todo] = a.listOrder;
+    const [rent] = a.cardOrder[todo];
+    const wb = await whiteboard();
+    const ids = wb.putWhiteboardCards({ boardId: A, listId: todo, index: 3, cards: [{ id: rent, title: "Rent again" }] });
+    expect(ids).toHaveLength(1);
+    expect(ids![0]).not.toBe(rent);
+    expect(titles(A)[0]).toEqual(["Rent", "Bins", "Milk", "Rent again"]);
+  });
+
+  it("puts nothing into a full or missing list, and nothing that is not a card", async () => {
+    const full = createBoard([{ title: "Full", cards: Array.from({ length: MAX_CARDS_PER_LIST }, (_, i) => `c${i}`) }]);
+    twoBoards(full);
+    const wb = await whiteboard();
+    expect(wb.putWhiteboardCards({ boardId: A, listId: full.listOrder[0], index: 0, cards: [{ id: "x", title: "One more" }] })).toBeNull();
+    expect(wb.putWhiteboardCards({ boardId: A, listId: "nope", index: 0, cards: [{ id: "x", title: "One more" }] })).toBeNull();
+    expect(wb.putWhiteboardCards({ boardId: B, listId: "nope", index: 0, cards: [null, 7, "card", { title: "no id" }] })).toBeNull();
+    expect(wb.steps).toEqual([]);
+  });
+
+  it("reads kept cards as a saved board's: a colour or kind this build can't read is dropped, the card stays", async () => {
+    twoBoards();
+    const wb = await whiteboard();
+    expect(wb.readWhiteboardCards([{ id: "x", title: "Rent", color: "not-a-colour", kind: "from-the-future" }, { id: "x", title: "twice" }, null])).toEqual([{ id: "x", title: "Rent" }]);
+  });
+});
