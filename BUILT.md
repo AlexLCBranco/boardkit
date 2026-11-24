@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-11-24
+### Internal
+- docs: new "Blocked" rule in CLAUDE.md: a Blocked line that only waits for other items unblocks itself at the next build; a question needs a "?" and still waits for the owner
+
 ## 2026-11-21
 - Whiteboard cards outside every list: the gauntlet takes a card off a board and puts it back (v0.0.110)
   Nothing changes on screen in Boardkit: on the gauntlet whiteboard a card can now be dropped on the empty page (it leaves its board) and dropped on a list again.
