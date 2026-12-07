@@ -1,6 +1,6 @@
 # Boardkit — project summary
 
-_Last updated: 2026-12-06, v0.0.111_
+_Last updated: 2026-12-07, v0.0.112_
 
 ## What it is
 
@@ -186,4 +186,4 @@ Planned work: `FEATURE_BACKLOG.md` (only there). Shipped: `BUILT.md`. Ideas: `ID
 
 ## Open problems
 
-- Unused shadcn components need clearing out (low priority)
+- None right now.

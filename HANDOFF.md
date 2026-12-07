@@ -51,8 +51,8 @@ npm run dev     # dev server on :5173
 
 - The board engine (`features/board/`, `components/` used by it) is
   hand-written CSS Modules against `src/styles/tokens.css`. Everything else
-  may use Tailwind + shadcn/ui (`src/components/ui/`, 62 components
-  installed). This split is deliberate, not partial migration — see
+  may use Tailwind + shadcn/ui (`src/components/ui/`, the 12 components
+  in use). This split is deliberate, not partial migration — see
   `CLAUDE.md`'s styling rule and `ARCHITECTURE.md`'s milestone 9 notes.
 - `tokens.css` is the *only* source of colour/spacing/radius/duration
   values. shadcn's semantic colours are bridged to it in

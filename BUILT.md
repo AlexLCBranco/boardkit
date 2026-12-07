@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-07
+- BD-1 — Remove unused shadcn components (v0.0.112)
+  Nothing changes on screen: leftover unused code is removed, so the page's style file is less than half the size.
+
 ## 2026-12-06
 - Whiteboard cards are copied and deleted by the gauntlet (v0.0.111)
   Nothing changes on screen in Boardkit: on the gauntlet whiteboard a picked card can now be copied (the copy is a new card) and deleted (it goes to the board's trash).

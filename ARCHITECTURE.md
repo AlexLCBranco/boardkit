@@ -149,6 +149,9 @@ kept as the historical record of what was built, in what order, and why.
    requests grouped into one milestone rather than one feature. *(Complete.)*
    - *shadcn/ui:* Tailwind CSS v4 and all 62 shadcn/ui components
      (Radix-based) now live in `src/components/ui/`, for future non-board UI
+     (cut in v0.0.112 to the 12 in use: alert-dialog, button, command,
+     context-menu, dialog, dropdown-menu, input, input-group, kbd, slider,
+     sonner, textarea; add others back with the shadcn CLI when needed)
      — the board engine itself still hand-writes CSS Modules against
      `tokens.css`, unchanged. `global.css`'s `@theme inline` block maps
      every shadcn semantic colour to an existing `tokens.css` variable
@@ -428,8 +431,7 @@ Un-numbered, smaller changes landed after the milestone-9 grouping above.
   origin, so one `localStorage` and one set of IndexedDB databases. Every
   Boardkit `localStorage` key starts with `boardkit:` (including the theme,
   read before first paint in `index.html`) and the only IndexedDB database
-  is `boardkit`. New keys must follow suit. (`components/ui/sidebar.tsx`
-  writes an unprefixed `sidebar_state` cookie, but nothing imports it.)
+  is `boardkit`. New keys must follow suit.
 
 - **Starting fresh at a new address.** Storage is per origin, so the shared
   site starts empty. A first-ever run remembers its seeded board
