@@ -9,7 +9,7 @@ import "./prepare";
 export { WhiteboardBoard, type WhiteboardBoardProps } from "./WhiteboardBoard";
 export { SaveFailedBanner } from "./SaveFailedBanner";
 export { onBoardHistory, redoBoard, undoBoard } from "./history";
-export { moveWhiteboardCards, putWhiteboardCards, readWhiteboardCards, takeWhiteboardCards, whiteboardListRoom, type WhiteboardCardMove } from "./cards";
+export { copyWhiteboardCards, deleteWhiteboardCards, moveWhiteboardCards, putWhiteboardCards, readWhiteboardCards, takeWhiteboardCards, whiteboardListRoom, type WhiteboardCardMove } from "./cards";
 export { WhiteboardCard } from "./WhiteboardCard";
 export { keyStoredElsewhere, onWroteHere } from "./bridge";
 export { createWhiteboardBoard, deleteEmptyWhiteboardBoard, deleteWhiteboardBoard, flushBoard, readWhiteboardBoard, renameWhiteboardBoard, writeWhiteboardBoard, type WhiteboardBoardRecord } from "../../store/boardStore";

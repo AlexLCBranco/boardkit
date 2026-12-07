@@ -142,6 +142,9 @@ export interface BoardActions {
   /** Takes cards off the board for good (not to the trash): they are moving
       to another board. One undo step. */
   removeCards: (cardIds: readonly CardId[]) => void;
+  /** Moves cards to the trash together (each as `deleteCard` does). One undo
+      step. Cards in no list are left alone. */
+  trashCards: (cardIds: readonly CardId[]) => void;
   /** Puts cards from elsewhere into `listId` at `index`, all or none. A
       card keeps its id unless this board already has one with it. One undo
       step. Returns the ids they have here, or `null` when they don't fit. */
@@ -615,6 +618,20 @@ export const useBoardStore = create<BoardStore>()(readOnlyGuard((set, get) => ({
       }
       const trash = state.trash.filter((entry) => !gone.has(entry.cardId));
       return withHistory(state, { cards, cardOrder, ...(trash.length === state.trash.length ? {} : { trash }) });
+    }),
+
+  trashCards: (cardIds) =>
+    set((state) => {
+      const wanted = new Set(cardIds);
+      const now = Date.now();
+      let next: Pick<BoardState, "cards" | "cardOrder" | "trash"> | null = null;
+      for (const listId of state.listOrder) {
+        for (const cardId of state.cardOrder[listId] ?? []) {
+          if (!wanted.has(cardId)) continue;
+          next = moveCardToTrash({ ...state, ...next }, listId, cardId, now);
+        }
+      }
+      return next ? withHistory(state, next) : state;
     }),
 
   insertCards: (listId, index, cards) => {

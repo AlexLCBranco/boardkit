@@ -1,6 +1,6 @@
 # Boardkit — project summary
 
-_Last updated: 2026-11-21, v0.0.110_
+_Last updated: 2026-12-06, v0.0.111_
 
 ## What it is
 
@@ -59,6 +59,9 @@ normalised state.
   page leaves its board and lives on the whiteboard until it is dropped on a
   list again: `takeWhiteboardCards`, `putWhiteboardCards`, and
   `WhiteboardCard` draws one card on its own (v0.0.110, GT-6 step 2).
+  The whiteboard also copies and deletes picked cards: `copyWhiteboardCards`
+  hands over copies (new cards), `deleteWhiteboardCards` sends cards to the
+  board's trash in one undo step (v0.0.111, GT-6 step 3).
 - On the gauntlet whiteboard, Boardkit and Linkkit share one page: each
   tells the other of its own writes there (`store/storedHere.ts`,
   `app/whiteboard/bridge.ts`; the browser's `storage` event only reaches

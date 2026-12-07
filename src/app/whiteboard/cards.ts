@@ -1,3 +1,4 @@
+import { copyCard } from "../../domain/duplicate";
 import { cardRoom } from "../../domain/limits";
 import { readBoard, serializeBoard } from "../../domain/persistence";
 import { createBoard } from "../../domain/seed";
@@ -126,6 +127,45 @@ export function putWhiteboardCards(put: { readonly boardId: string; readonly lis
   if (cards.length === 0 || !open(put.boardId as BoardId)) return null;
   const ids = useBoardStore.getState().insertCards(put.listId as ListId, put.index, cards);
   if (!ids) return null;
+  flushPersist();
+  return ids;
+}
+
+/** The cards among `cardIds` that are in a list of the open board, each once,
+    in the order given. */
+function inLists(cardIds: readonly string[]): Card[] {
+  const state = useBoardStore.getState();
+  const listed = new Set(state.listOrder.flatMap((id) => state.cardOrder[id] ?? []));
+  const ids = cardIds as readonly CardId[];
+  return ids.filter((id, i) => listed.has(id) && ids.indexOf(id) === i).map((id) => state.cards[id]);
+}
+
+/**
+ * Copies of cards of a board, each a new card of its own (a new id, the
+ * same title, colour, thots...), for the whiteboard to put somewhere
+ * (`putWhiteboardCards`) or keep on its page (gauntlet GT-6 step 3). The
+ * board is not changed. In the order given; `null` when none of them is in
+ * a list or the board can't be opened.
+ */
+export function copyWhiteboardCards(copy: { readonly boardId: string; readonly cardIds: readonly string[] }): readonly Card[] | null {
+  if (!open(copy.boardId as BoardId)) return null;
+  const cards = inLists(copy.cardIds);
+  return cards.length === 0 ? null : cards.map(copyCard);
+}
+
+/**
+ * Deletes cards on the whiteboard: they go to their board's trash, as a
+ * card deleted in Boardkit does (gauntlet GT-6 step 3). One undo step on the
+ * board. Returns the ids deleted, or `null` when nothing was (none of them
+ * is in a list, the board can't be opened).
+ */
+export function deleteWhiteboardCards(del: { readonly boardId: string; readonly cardIds: readonly string[] }): readonly string[] | null {
+  if (!open(del.boardId as BoardId)) return null;
+  const ids = inLists(del.cardIds).map((card) => card.id);
+  if (ids.length === 0) return null;
+  const before = useBoardStore.getState().history;
+  useBoardStore.getState().trashCards(ids);
+  if (useBoardStore.getState().history === before) return null;
   flushPersist();
   return ids;
 }

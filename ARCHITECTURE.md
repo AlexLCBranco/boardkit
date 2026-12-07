@@ -1433,6 +1433,12 @@ depends on it.
   `data-inline-display` (`InlineEditable`), which is how the whiteboard
   tells a press on the title (its own: pick, drag, double-click to type)
   from a press on the card's other buttons (Boardkit's).
+- The whiteboard copies and deletes picked cards (gauntlet GT-6 step 3).
+  `copyWhiteboardCards` hands over copies of a board's cards (`copyCard`:
+  new ids, everything else kept) and changes nothing; the whiteboard puts
+  them with `putWhiteboardCards` or keeps them on its page.
+  `deleteWhiteboardCards` sends cards to the board's trash with the store's
+  `trashCards` (each as `deleteCard` does, all in ONE undo step).
 - A card can live outside every list, on the gauntlet whiteboard's page
   (gauntlet GT-6 step 2). `app/whiteboard/cards.ts`: `takeWhiteboardCards`
   removes cards from a board with `removeCards` (off the board, NOT to its

@@ -229,3 +229,56 @@ describe("takeWhiteboardCards and putWhiteboardCards (a card out of every list, 
     expect(wb.readWhiteboardCards([{ id: "x", title: "Rent", color: "not-a-colour", kind: "from-the-future" }, { id: "x", title: "twice" }, null])).toEqual([{ id: "x", title: "Rent" }]);
   });
 });
+
+describe("copyWhiteboardCards and deleteWhiteboardCards (gauntlet GT-6 step 3)", () => {
+  it("hands over copies with new ids and everything the cards had, and leaves the board alone", async () => {
+    const coloured = createBoard([{ title: "To do", cards: ["Rent", "Bins"] }]);
+    const [rent, bins] = coloured.cardOrder[coloured.listOrder[0]];
+    twoBoards({ ...coloured, cards: { ...coloured.cards, [rent]: { ...coloured.cards[rent], color: "red", description: "by Friday" } } });
+    const wb = await whiteboard();
+    const copies = wb.copyWhiteboardCards({ boardId: A, cardIds: [bins, rent, rent, "nope"] });
+    expect(copies?.map((card) => card.title)).toEqual(["Bins", "Rent"]);
+    expect(copies![1]).toEqual({ id: copies![1].id, title: "Rent", color: "red", description: "by Friday" });
+    expect([rent, bins]).not.toContain(copies![0].id);
+    expect([rent, bins]).not.toContain(copies![1].id);
+    expect(titles(A)).toEqual([["Rent", "Bins"]]);
+    expect(wb.steps).toEqual([]);
+    // Put right under the original: a card of its own.
+    expect(wb.putWhiteboardCards({ boardId: A, listId: coloured.listOrder[0], index: 1, cards: [copies![1]] })).toEqual([copies![1].id]);
+    expect(titles(A)).toEqual([["Rent", "Rent", "Bins"]]);
+  });
+
+  it("copies nothing when no card is in a list", async () => {
+    twoBoards();
+    const wb = await whiteboard();
+    expect(wb.copyWhiteboardCards({ boardId: A, cardIds: ["nope"] })).toBeNull();
+    expect(wb.copyWhiteboardCards({ boardId: "gone", cardIds: ["nope"] })).toBeNull();
+  });
+
+  it("deletes several cards to the board's trash as one undo step", async () => {
+    const { a } = twoBoards();
+    const [todo, done] = a.listOrder;
+    const [rent, , milk] = a.cardOrder[todo];
+    const [post] = a.cardOrder[done];
+    const wb = await whiteboard();
+    expect(wb.deleteWhiteboardCards({ boardId: A, cardIds: [post, rent, milk, "nope"] })).toEqual([post, rent, milk]);
+    expect(titles(A)).toEqual([["Bins"], []]);
+    const left = readBoard(JSON.parse(localStorage.getItem(`boardkit:board:${A}`)!));
+    expect(left.status === "ok" && left.board.trash.map((entry) => entry.cardId).sort()).toEqual([rent, milk, post].sort());
+    expect(left.status === "ok" && Object.keys(left.board.cards).length).toBe(4);
+    expect(wb.steps).toEqual([`step:${A}`]);
+    expect(wb.undoBoard(A)).toBe(true);
+    expect(titles(A)).toEqual([["Rent", "Bins", "Milk"], ["Post"]]);
+    expect(wb.undoBoard(A)).toBe(false);
+    expect(wb.redoBoard(A)).toBe(true);
+    expect(titles(A)).toEqual([["Bins"], []]);
+  });
+
+  it("deletes nothing, and makes no undo step, when no card is in a list", async () => {
+    twoBoards();
+    const wb = await whiteboard();
+    expect(wb.deleteWhiteboardCards({ boardId: A, cardIds: ["nope"] })).toBeNull();
+    expect(wb.deleteWhiteboardCards({ boardId: "gone", cardIds: ["nope"] })).toBeNull();
+    expect(wb.steps).toEqual([]);
+  });
+});
