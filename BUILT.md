@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-08
+- BD-3 — Card titles use the whole card width (v0.0.113)
+  A card's title now runs the full width of the card; its four buttons float over the top right corner only while the card is hovered or picked.
+
 ## 2026-12-07
 - BD-1 — Remove unused shadcn components (v0.0.112)
   Nothing changes on screen: leftover unused code is removed, so the page's style file is less than half the size.

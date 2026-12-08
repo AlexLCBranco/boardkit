@@ -1455,3 +1455,16 @@ depends on it.
   `CardItem`, from a read-only store holding only that card (no number, no
   list colour, a check circle only if the card has a mark), `inert`: the
   whiteboard picks and moves it.
+- Card buttons float, and end-to-end tests exist (v0.0.113, BD-3). The four
+  card buttons sit in one group (`.actions` in `CardItem.module.css`,
+  `data-card-actions`), absolutely placed over the card's top right corner
+  on a solid patch of the card's own tint, so the title reserves no room for
+  them. The group is shown and hidden with `opacity` + `pointer-events`
+  only (hover, `data-pointer-over`, selected, focus inside, move menu open)
+  and is hidden while the title's textarea has focus. It carries
+  `data-capture-exclude`, so a copied image never has the buttons. Each
+  button keeps its `data-control` marker (the gauntlet whiteboard finds
+  them by it). Playwright (`npm run e2e`, `playwright.config.ts`, `e2e/`)
+  builds the app and tests the local `vite preview`, never the live site;
+  files are `*.e2e.ts` so Vitest skips them, and each test starts from a
+  fresh browser profile, so its data is thrown away.

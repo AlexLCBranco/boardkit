@@ -100,7 +100,6 @@
 .divider .title {
   align-items: center;
   gap: var(--space-2);
-  padding-right: 0;
   /* The label stays a plain text colour: mixing the accent into it would
      drag its alpha down whenever the accent is the list's unset
      `transparent`, and a slate or yellow label fails contrast on the dark
@@ -322,7 +321,8 @@
   display: flex;
   align-items: baseline;
   gap: var(--space-1);
-  padding-right: calc(4 * var(--space-5));
+  /* The full card width: the hover buttons float over the corner (see
+     `.actions` below) and reserve no room here. */
   font-size: var(--font-size-md);
   line-height: var(--line-normal);
   /* Long words and pasted URLs must wrap rather than widen the column. */
@@ -502,12 +502,46 @@
   }
 }
 
-.moveButton,
-.thotsButton,
-.customizeButton,
-.deleteButton {
+/* The card's buttons: one group floating over the top right corner, on a
+   solid patch of the card's own colour so the title underneath never shows
+   through. It takes no room from the title. Hidden with `opacity` (the only
+   thing that animates) and `pointer-events`, so a hidden button can't be hit
+   by accident. Left to right: thots, colour, move/copy, delete. */
+.actions {
   position: absolute;
   top: var(--space-1);
+  right: var(--space-1);
+  display: flex;
+  border-radius: var(--radius-sm);
+  background:
+    linear-gradient(var(--card-tint), var(--card-tint)),
+    var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+/* Shown while the card is hovered or selected, while a button in it has the
+   keyboard's focus, and while the move menu is open (the pointer is then over
+   the menu, not the card). */
+.card:hover .actions,
+.card[data-pointer-over] .actions,
+.selected .actions,
+.actions:focus-within,
+.actions:has([data-state="open"]) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Out of the way while the title is being typed, so the whole first line
+   stays readable. */
+.card:has(.title textarea:focus) .actions {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.actionButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -520,48 +554,9 @@
   font-size: var(--font-size-md);
   line-height: 1;
   cursor: pointer;
-  opacity: 0;
-  transition: opacity var(--duration-fast) var(--ease-standard);
 }
 
-/* Left to right: thots, colour, move/copy, delete. */
-.thotsButton {
-  right: calc(var(--space-1) + 66px);
-}
-
-.customizeButton {
-  right: calc(var(--space-1) + 44px);
-}
-
-.moveButton {
-  right: calc(var(--space-1) + 22px);
-}
-
-.deleteButton {
-  right: var(--space-1);
-}
-
-.card:hover .moveButton,
-.card[data-pointer-over] .moveButton,
-.card[data-pointer-over] .thotsButton,
-.card[data-pointer-over] .customizeButton,
-.card[data-pointer-over] .deleteButton,
-.moveButton:focus-visible,
-/* Stays visible while its menu is open, even with the pointer over the menu. */
-.moveButton[data-state="open"],
-.card:hover .thotsButton,
-.thotsButton:focus-visible,
-.card:hover .customizeButton,
-.customizeButton:focus-visible,
-.card:hover .deleteButton,
-.deleteButton:focus-visible {
-  opacity: 1;
-}
-
-.moveButton:hover,
-.thotsButton:hover,
-.customizeButton:hover,
-.deleteButton:hover {
+.actionButton:hover {
   background: var(--surface-hover);
   color: var(--text-primary);
 }

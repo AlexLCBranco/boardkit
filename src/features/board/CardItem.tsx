@@ -301,51 +301,56 @@ function CardItemImpl({
             />
           </div>
         ))}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+      {/* The card's buttons float over its top right corner and take no room
+          from the title (BD-3). One group, so one rule shows and hides them
+          and one marker keeps them out of a copied image. */}
+      <div className={styles.actions} data-card-actions data-capture-exclude="true">
+        {spec.hasThots && (
           <button
             type="button"
-            className={styles.moveButton}
-            data-control="move"
-            aria-label="Move or copy card to another board"
+            className={styles.actionButton}
+            data-control="thots"
+            onClick={() => setIsDescriptionOpen((open) => !open)}
+            data-thots-toggle
+            aria-label={`${isDescriptionOpen ? "Hide" : "Show"} ${thotsLabel(thotsSlot, singleThots)}`}
+            aria-expanded={isDescriptionOpen}
           >
-            →
+            ▤
           </button>
-        </DropdownMenuTrigger>
-        <CardTransferContent cardId={cardId} listId={listId} />
-      </DropdownMenu>
-      {spec.hasThots && (
+        )}
+        <button
+          ref={customizeTriggerRef}
+          type="button"
+          className={styles.actionButton}
+          data-control="customise"
+          onClick={() => setIsCustomizeOpen((open) => !open)}
+          aria-label="Customise card"
+        >
+          <span className={styles.customizeSwatch} style={color ? { background: accentCss(color) } : undefined} />
+        </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className={styles.actionButton}
+              data-control="move"
+              aria-label="Move or copy card to another board"
+            >
+              →
+            </button>
+          </DropdownMenuTrigger>
+          <CardTransferContent cardId={cardId} listId={listId} />
+        </DropdownMenu>
         <button
           type="button"
-          className={styles.thotsButton}
-          data-control="thots"
-          onClick={() => setIsDescriptionOpen((open) => !open)}
-          data-thots-toggle
-          aria-label={`${isDescriptionOpen ? "Hide" : "Show"} ${thotsLabel(thotsSlot, singleThots)}`}
-          aria-expanded={isDescriptionOpen}
+          className={styles.actionButton}
+          data-control="delete"
+          onClick={() => guardTrash("card", () => deleteCard(listId, cardId))}
+          aria-label="Delete card"
         >
-          ▤
+          ×
         </button>
-      )}
-      <button
-        ref={customizeTriggerRef}
-        type="button"
-        className={styles.customizeButton}
-        data-control="customise"
-        onClick={() => setIsCustomizeOpen((open) => !open)}
-        aria-label="Customise card"
-      >
-        <span className={styles.customizeSwatch} style={color ? { background: accentCss(color) } : undefined} />
-      </button>
-      <button
-        type="button"
-        className={styles.deleteButton}
-        data-control="delete"
-        onClick={() => guardTrash("card", () => deleteCard(listId, cardId))}
-        aria-label="Delete card"
-      >
-        ×
-      </button>
+      </div>
 
       {isCustomizeOpen && (
         <CustomizePanel

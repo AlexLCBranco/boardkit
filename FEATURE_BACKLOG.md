@@ -10,18 +10,6 @@ All six below: from Claude's pass over the live app (gauntlet-home.vercel.app/bo
 owner said "add all those in". They are about the Boardkit site; the whiteboard look must not get worse. Usability
 and a fluid drag come first: no change here may slow the drag.
 
-### BD-3 — Card titles use the whole card width
-**In short:** A card's title runs the full width of the card instead of wrapping at half of it.
-**Batch:** A
-
-Today the right half of every card is kept empty for the four buttons that only show on hover, so "Sketch the card
-grid" takes two lines and a ten-word title takes three.
-- The title uses the full width (less the number column when shown). The hover buttons float over the card's top
-  right corner on a small solid background, only while the card is hovered or selected; they reserve no space.
-- Editing a title uses the same full width. The thots box is unchanged.
-- Tests: e2e that a title that fits in one line at full width is one line; that the buttons still show on hover and
-  work; copy as image shows no buttons.
-
 ### BD-4 — Card hover buttons say what they are
 **In short:** The four small grey icons on a hovered card become easy to tell apart.
 **Batch:** A

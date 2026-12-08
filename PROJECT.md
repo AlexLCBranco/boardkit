@@ -1,6 +1,6 @@
 # Boardkit — project summary
 
-_Last updated: 2026-12-07, v0.0.112_
+_Last updated: 2026-12-08, v0.0.113_
 
 ## What it is
 
@@ -18,7 +18,8 @@ comments, due dates, notifications, integrations, AI, collaboration.
 ## Stack
 
 Vite, React 19, TypeScript (strict), Zustand, dnd-kit, CSS Modules + design
-tokens for the board, Tailwind v4 + shadcn/ui for menus and dialogs. No
+tokens for the board, Tailwind v4 + shadcn/ui for menus and dialogs. Tests: Vitest
+(`npm test`) and Playwright in a real browser (`npm run e2e`, local build only). No
 backend: everything is saved in the browser (localStorage, IndexedDB for
 images); every key and database is named "boardkit…" so other apps on the
 shared gauntlet site can sit beside it. Layered
@@ -27,6 +28,9 @@ normalised state.
 
 ## What works now
 
+- A card's title uses the whole card width; the card's buttons float over
+  its top right corner while it is hovered or picked, and hide while the
+  title is typed (v0.0.113, BD-3)
 - Links on cards, lists and the board (v0.0.105, owner 2026-10-23, the
   gauntlet's "links on everything"). Right-click a card, a list header, the
   board's name or empty board space → "Add link…" / "Edit link…" /
