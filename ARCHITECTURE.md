@@ -1468,3 +1468,13 @@ depends on it.
   builds the app and tests the local `vite preview`, never the live site;
   files are `*.e2e.ts` so Vitest skips them, and each test starts from a
   fresh browser profile, so its data is thrown away.
+- Card button tooltips are CSS, not `title` (v0.0.114, BD-4). Each button's
+  name is its `aria-label` and its `data-tip`; `.actionButton::after`
+  draws `attr(data-tip)` under the button, right-aligned so it stays inside
+  the list, fading in over `--duration-instant` (the browser's own `title`
+  waits about a second). No JS and no extra element per card, so nothing is
+  added to a drag frame. A card whose buttons are hovered or focused gets
+  `z-index: var(--z-board)`, or the next card would paint over the tooltip.
+  The tooltip is always `--ink-light` on `--ink-dark`, because a card's
+  colour can re-point the text tokens (`data-ink`). Icons are lucide
+  (as `CheckCircle`), sized by `--card-action-size` / `--card-action-icon`.

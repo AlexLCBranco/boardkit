@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-08
+- BD-4 — Card hover buttons say what they are (v0.0.114)
+  The four buttons on a hovered card are now clear pictures (note, palette, arrow, bin), bigger to click, each with a name that shows at once; the bin stands apart at the end.
 - BD-3 — Card titles use the whole card width (v0.0.113)
   A card's title now runs the full width of the card; its four buttons float over the top right corner only while the card is hovered or picked.
 

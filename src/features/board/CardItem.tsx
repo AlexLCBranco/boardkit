@@ -1,5 +1,6 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { CornerUpRight, Palette, StickyNote, Trash2 } from "lucide-react";
 import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { CustomizePanel } from "../../components/CustomizePanel";
@@ -41,6 +42,15 @@ import { StatusBadge } from "./StatusBadge";
 import { unscaled, useDragScale } from "./DragContext";
 import { linkMenuItems } from "./links";
 import { CardTransferContent } from "./TransferMenus";
+
+/** What each hover button is called: read out by screen readers and shown as
+    the button's tooltip, so the two can never disagree. The thots button's
+    name depends on the card (see `thotsToggleLabel`). */
+const ACTION_LABELS = {
+  customise: "Customise card",
+  move: "Move or copy card to another board",
+  delete: "Delete card",
+} as const;
 
 interface CardItemProps {
   readonly cardId: CardId;
@@ -135,6 +145,8 @@ function CardItemImpl({
   // the text and the open/closed state, and simply doesn't show them.
   const spec = specOf(card);
   const showsThots = spec.hasThots && isDescriptionOpen;
+
+  const thotsToggleLabel = `${isDescriptionOpen ? "Hide" : "Show"} ${thotsLabel(thotsSlot, singleThots)}`;
 
   function flipThotsSlot() {
     setThotsSlot((slot) => (slot === "pregame" ? "postgame" : "pregame"));
@@ -303,7 +315,9 @@ function CardItemImpl({
         ))}
       {/* The card's buttons float over its top right corner and take no room
           from the title (BD-3). One group, so one rule shows and hides them
-          and one marker keeps them out of a copied image. */}
+          and one marker keeps them out of a copied image. Each button's name
+          is also its tooltip (`data-tip`, drawn by CSS so it shows at once),
+          and delete stands apart at the end (BD-4). */}
       <div className={styles.actions} data-card-actions data-capture-exclude="true">
         {spec.hasThots && (
           <button
@@ -312,10 +326,11 @@ function CardItemImpl({
             data-control="thots"
             onClick={() => setIsDescriptionOpen((open) => !open)}
             data-thots-toggle
-            aria-label={`${isDescriptionOpen ? "Hide" : "Show"} ${thotsLabel(thotsSlot, singleThots)}`}
+            aria-label={thotsToggleLabel}
+            data-tip={thotsToggleLabel}
             aria-expanded={isDescriptionOpen}
           >
-            ▤
+            <StickyNote aria-hidden="true" />
           </button>
         )}
         <button
@@ -324,9 +339,10 @@ function CardItemImpl({
           className={styles.actionButton}
           data-control="customise"
           onClick={() => setIsCustomizeOpen((open) => !open)}
-          aria-label="Customise card"
+          aria-label={ACTION_LABELS.customise}
+          data-tip={ACTION_LABELS.customise}
         >
-          <span className={styles.customizeSwatch} style={color ? { background: accentCss(color) } : undefined} />
+          <Palette aria-hidden="true" />
         </button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -334,21 +350,24 @@ function CardItemImpl({
               type="button"
               className={styles.actionButton}
               data-control="move"
-              aria-label="Move or copy card to another board"
+              aria-label={ACTION_LABELS.move}
+              data-tip={ACTION_LABELS.move}
             >
-              →
+              <CornerUpRight aria-hidden="true" />
             </button>
           </DropdownMenuTrigger>
           <CardTransferContent cardId={cardId} listId={listId} />
         </DropdownMenu>
+        <span className={styles.actionGap} aria-hidden="true" />
         <button
           type="button"
           className={styles.actionButton}
           data-control="delete"
           onClick={() => guardTrash("card", () => deleteCard(listId, cardId))}
-          aria-label="Delete card"
+          aria-label={ACTION_LABELS.delete}
+          data-tip={ACTION_LABELS.delete}
         >
-          ×
+          <Trash2 aria-hidden="true" />
         </button>
       </div>
 

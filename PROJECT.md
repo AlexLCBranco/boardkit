@@ -1,6 +1,6 @@
 # Boardkit — project summary
 
-_Last updated: 2026-12-08, v0.0.113_
+_Last updated: 2026-12-08, v0.0.114_
 
 ## What it is
 
@@ -28,6 +28,9 @@ normalised state.
 
 ## What works now
 
+- A card's four hover buttons are clear pictures (note, palette, arrow,
+  bin) in bigger squares; pointing at one shows its name at once, and
+  delete stands apart at the end (v0.0.114, BD-4)
 - A card's title uses the whole card width; the card's buttons float over
   its top right corner while it is hovered or picked, and hide while the
   title is typed (v0.0.113, BD-3)

@@ -50,6 +50,14 @@
   transform: translateY(-1px);
 }
 
+/* The card whose buttons are in use sits above its neighbours, so a button's
+   tooltip is never drawn under the card below. */
+.card:hover,
+.card[data-pointer-over],
+.card:has(.actions:focus-within) {
+  z-index: var(--z-board);
+}
+
 /* A custom colour that leaves the theme's text below 4.5:1 (see `cardInk` in
    domain/colors.ts). Every text token is re-pointed for this card and its
    children, so titles, numbers, thots, links and the hover buttons all follow
@@ -512,6 +520,7 @@
   top: var(--space-1);
   right: var(--space-1);
   display: flex;
+  align-items: center;
   border-radius: var(--radius-sm);
   background:
     linear-gradient(var(--card-tint), var(--card-tint)),
@@ -542,29 +551,69 @@
 }
 
 .actionButton {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: var(--card-action-size);
+  height: var(--card-action-size);
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-muted);
-  font-size: var(--font-size-md);
-  line-height: 1;
+  color: var(--text-secondary);
   cursor: pointer;
 }
 
-.actionButton:hover {
-  background: var(--surface-hover);
+.actionButton svg {
+  width: var(--card-action-icon);
+  height: var(--card-action-icon);
+}
+
+.actionButton:hover,
+.actionButton:focus-visible {
+  background: var(--surface-active);
   color: var(--text-primary);
 }
 
-.customizeSwatch {
-  width: 12px;
-  height: 12px;
-  border-radius: var(--radius-full);
-  background: var(--surface-hover);
-  box-shadow: inset 0 0 0 1px var(--border-strong);
+/* Sets delete apart from the three harmless buttons: a gap with a hairline. */
+.actionGap {
+  align-self: stretch;
+  width: 1px;
+  margin: var(--space-1);
+  background: var(--border-strong);
+}
+
+/* A button's tooltip: its name (`data-tip`), drawn by CSS so it shows at once
+   instead of after the browser's one-second wait. Under the button and lined
+   up with its right edge, so it stays inside the list however near the edge
+   the button is. Always white on black: a card's own colour can re-point the
+   text tokens (`data-ink`), and a tooltip must read on every card. */
+.actionButton::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: var(--z-popover);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--ink-dark);
+  box-shadow: var(--shadow-md);
+  color: var(--ink-light);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-medium);
+  line-height: var(--line-normal);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-instant) var(--ease-standard);
+}
+
+.actionButton:hover::after,
+.actionButton:focus-visible::after {
+  opacity: 1;
+}
+
+/* The open move menu says it all; a tooltip under it would only be clutter. */
+.actionButton[data-state="open"]::after {
+  opacity: 0;
 }

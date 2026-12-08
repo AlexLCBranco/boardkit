@@ -10,15 +10,6 @@ All six below: from Claude's pass over the live app (gauntlet-home.vercel.app/bo
 owner said "add all those in". They are about the Boardkit site; the whiteboard look must not get worse. Usability
 and a fluid drag come first: no change here may slow the drag.
 
-### BD-4 — Card hover buttons say what they are
-**In short:** The four small grey icons on a hovered card become easy to tell apart.
-**Batch:** A
-
-Today only the × is recognisable; the other three are tiny grey marks.
-- Each button gets a clearer icon, a larger click area and a plain-words tooltip that shows fast; delete keeps its
-  place last and apart from the others.
-- Tests: e2e that each button has a name and a tooltip; unit / snapshot as the repo does for icons.
-
 ### BD-5 — Card numbers hidden by default
 **In short:** New lists start without the number column; turning it on stays one click in Customise.
 **Batch:** A

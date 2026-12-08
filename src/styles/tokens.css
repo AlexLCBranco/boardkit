@@ -86,6 +86,9 @@
   /* The numbered card's left strip (CardItem's `.number`). Fits three
      digits, since continued numbering can run past 99. */
   --card-number-gutter: 32px;
+  /* A card's hover buttons: the square you click, and the picture in it. */
+  --card-action-size: 24px;
+  --card-action-icon: 15px;
   /* The same strip for a list whose number format runs long (roman
      "lxxxviii", "#100"): see domain/numberStyle.ts `needsWideGutter`. */
   --card-number-gutter-wide: 44px;

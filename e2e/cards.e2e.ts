@@ -75,3 +75,67 @@ test.describe('BD-3: a card title uses the whole card width', () => {
     await expect(card.locator('button[data-control]')).toHaveCount(4)
   })
 })
+
+test.describe('BD-4: a card\'s hover buttons say what they are', () => {
+  const BUTTONS = [
+    { control: 'thots', name: 'Show pregame thots' },
+    { control: 'customise', name: 'Customise card' },
+    { control: 'move', name: 'Move or copy card to another board' },
+    { control: 'delete', name: 'Delete card' },
+  ]
+
+  test('each button has a name, a picture and a tooltip that shows at once', async ({ page }) => {
+    await openBoard(page)
+    const card = await addCard(listAt(page, 0), 'Name the buttons')
+
+    for (const { control, name } of BUTTONS) {
+      await card.hover()
+      const button = card.locator(`[data-control="${control}"]`)
+      await expect(button).toHaveAccessibleName(name)
+      await expect(button.locator('svg')).toHaveCount(1)
+
+      const tooltip = () =>
+        button.evaluate((element) => {
+          const style = getComputedStyle(element, '::after')
+          // CSS hands `content` back in quotes.
+          return { text: style.content.slice(1, -1), opacity: Number(style.opacity) }
+        })
+      expect(await tooltip()).toEqual({ text: name, opacity: 0 })
+      await button.hover()
+      // No waiting: well inside the browser's own one-second tooltip delay.
+      await expect.poll(tooltip, { timeout: 500 }).toEqual({ text: name, opacity: 1 })
+    }
+  })
+
+  test('the buttons are big enough to hit, and delete is last and apart', async ({ page }) => {
+    await openBoard(page)
+    const card = await addCard(listAt(page, 0), 'Name the buttons')
+    await card.hover()
+
+    const boxes = []
+    for (const { control } of BUTTONS) {
+      const box = (await card.locator(`[data-control="${control}"]`).boundingBox())!
+      expect(box.width).toBeGreaterThanOrEqual(24)
+      expect(box.height).toBeGreaterThanOrEqual(24)
+      boxes.push(box)
+    }
+    const gapBefore = (index: number) => boxes[index].x - (boxes[index - 1].x + boxes[index - 1].width)
+    // Left to right, with delete at the end and further from its neighbour.
+    expect(gapBefore(1)).toBeGreaterThanOrEqual(0)
+    expect(gapBefore(2)).toBeGreaterThanOrEqual(0)
+    expect(gapBefore(3)).toBeGreaterThan(gapBefore(2) + 4)
+  })
+
+  test('a tooltip is drawn on top of the card below', async ({ page }) => {
+    await openBoard(page)
+    const cards = listAt(page, 0).locator('[data-card-id]')
+    const zIndex = (index: number) => cards.nth(index).evaluate((element) => getComputedStyle(element).zIndex)
+
+    // A tooltip hangs under its button, over the next card. It is only seen
+    // if its own card is lifted above that one while its buttons are in use.
+    await cards.nth(0).hover()
+    await cards.nth(0).locator('[data-control="delete"]').hover()
+    expect(await zIndex(0)).not.toBe('auto')
+    expect(await zIndex(1)).toBe('auto')
+  })
+})
