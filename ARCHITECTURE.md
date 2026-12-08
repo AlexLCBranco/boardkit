@@ -1498,3 +1498,11 @@ depends on it.
 - The CSS tooltip is shared: `styles/tip.module.css` (`.tip`), pulled in
   with `composes` by the card buttons and the list header buttons, so
   there is one tooltip look and one place to change it.
+- Undo and redo name their step (v0.0.117, BD-7). `domain/historyLabel.ts`
+  `describeStep` works the name out from the step's own before / after
+  slices ("add card", "rename list", "delete 3 cards"; "last change" when
+  it can't tell), so no store action carries a label and a new action
+  needs none. Names are cached per step in a `WeakMap`. The buttons read
+  `useUndoLabel` / `useRedoLabel` (a string or `null`), so they re-render
+  only when the name changes. Enabled is `--text-primary`; disabled fades
+  only the arrow (`--disabled-icon-opacity`), so the tooltip stays readable.

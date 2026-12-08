@@ -1,6 +1,6 @@
 # Boardkit — project summary
 
-_Last updated: 2026-12-08, v0.0.116_
+_Last updated: 2026-12-08, v0.0.117_
 
 ## What it is
 
@@ -28,6 +28,9 @@ normalised state.
 
 ## What works now
 
+- The undo and redo arrows are bright when they can be used and faint
+  when they can't. Pointing at one names the step at once: "Undo: add
+  card", "Redo: rename list", or "Nothing to undo" (v0.0.117, BD-7)
 - A list's header shows its title and count. Point at the header and its
   buttons appear (collapse, thots, copy as image, customise, "⋯"), each
   with a name that shows at once; nothing moves. Delete list is inside

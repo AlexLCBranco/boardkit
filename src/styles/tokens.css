@@ -89,6 +89,10 @@
   /* A card's hover buttons: the square you click, and the picture in it. */
   --card-action-size: 24px;
   --card-action-icon: 15px;
+  /* The undo and redo arrows in the board's toolbar, and how faint one is
+     when there is nothing to undo or redo. */
+  --toolbar-icon-size: 16px;
+  --disabled-icon-opacity: 0.3;
   /* The same strip for a list whose number format runs long (roman
      "lxxxviii", "#100"): see domain/numberStyle.ts `needsWideGutter`. */
   --card-number-gutter-wide: 44px;

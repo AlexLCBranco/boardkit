@@ -6,26 +6,37 @@
   background: var(--surface-sunken);
 }
 
+/* Usable: full contrast, as clear as any other toolbar button. The tooltip
+   (styles/tip.module.css) hangs from the button's left edge, since these
+   sit at the left of the page. */
 .button {
+  composes: tip tipFromLeft from "../../styles/tip.module.css";
   display: flex;
   align-items: center;
   justify-content: center;
   width: 28px;
   height: 28px;
   border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  font-size: var(--font-size-lg);
-  line-height: 1;
+  color: var(--text-primary);
   cursor: pointer;
 }
 
+.button svg {
+  width: var(--toolbar-icon-size);
+  height: var(--toolbar-icon-size);
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
 .button:hover:not(:disabled) {
-  color: var(--text-primary);
   background: var(--surface-hover);
 }
 
+/* Nothing to undo or redo: dim, and plainly not a button to press. Only the
+   picture fades, so the tooltip ("Nothing to undo") stays readable. */
 .button:disabled {
-  color: var(--text-muted);
   cursor: default;
-  opacity: 0.5;
+}
+
+.button:disabled svg {
+  opacity: var(--disabled-icon-opacity);
 }

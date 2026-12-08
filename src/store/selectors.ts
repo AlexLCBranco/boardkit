@@ -2,6 +2,7 @@ import { useShallow } from "zustand/react/shallow";
 
 import type { AutoBackupStatus } from "../domain/backupStatus";
 import { isCollapsed } from "../domain/collapse";
+import { describeStep } from "../domain/historyLabel";
 import { isListFull } from "../domain/limits";
 import { numberCards, numberingOffset } from "../domain/numbering";
 import type {
@@ -405,6 +406,24 @@ export function useCanUndo(): boolean {
 
 export function useCanRedo(): boolean {
   return useBoard((state) => state.history.future.length > 0);
+}
+
+/** The step undo would take back, in plain words ("add card"), or `null`
+    with nothing to undo. A string, so the buttons re-render only when the
+    name itself changes. */
+export function useUndoLabel(): string | null {
+  return useBoard((state) => {
+    const entry = state.history.past.at(-1);
+    return entry ? describeStep(entry) : null;
+  });
+}
+
+/** The step redo would put back, as `useUndoLabel`. */
+export function useRedoLabel(): string | null {
+  return useBoard((state) => {
+    const entry = state.history.future.at(-1);
+    return entry ? describeStep(entry) : null;
+  });
 }
 
 /** The active board's id. Changes only when the user switches or creates a

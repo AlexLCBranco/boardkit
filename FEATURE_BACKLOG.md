@@ -10,14 +10,6 @@ All six below: from Claude's pass over the live app (gauntlet-home.vercel.app/bo
 owner said "add all those in". They are about the Boardkit site; the whiteboard look must not get worse. Usability
 and a fluid drag come first: no change here may slow the drag.
 
-### BD-7 — Undo and redo look usable when they are
-**In short:** The undo and redo arrows are clearly lit when there is something to undo or redo, and dim only when not.
-**Batch:** B
-
-Today, right after adding a card, the undo arrow is still almost invisible, the same as when disabled.
-- Enabled: full-contrast icon like the other toolbar buttons. Disabled: dim. Tooltip names the step ("Undo: add card").
-- Tests: e2e that the button's state and look change after an edit and after undoing it.
-
 ### BD-8 — The dot beside the board name says what it means
 **In short:** The small orange dot next to the board's name explains itself.
 **Batch:** B
