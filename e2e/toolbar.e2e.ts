@@ -73,3 +73,30 @@ test.describe('BD-7: undo and redo look usable when they are', () => {
     await expect(undo).toHaveAttribute('data-tip', 'Undo: rename list (Ctrl+Z)')
   })
 })
+
+test.describe('BD-8: the dot beside the board name says what it means', () => {
+  test('it has a plain-words tooltip, and a click makes the backup it asks for', async ({ page }) => {
+    await openBoard(page)
+    const dot = page.locator('[data-control="backup-dot"]')
+    const TIP = 'Your boards have no backup yet. Click to save one.'
+
+    // A fresh browser has never made a backup, so the dot is there.
+    await expect(dot).toBeVisible()
+    await expect(dot).toHaveAccessibleName(TIP)
+    const tooltip = () =>
+      dot.evaluate((element) => {
+        const style = getComputedStyle(element, '::after')
+        // CSS hands `content` back in quotes.
+        return { text: style.content.slice(1, -1), opacity: Number(style.opacity) }
+      })
+    expect(await tooltip()).toEqual({ text: TIP, opacity: 0 })
+    await dot.hover()
+    await expect.poll(tooltip, { timeout: 500 }).toEqual({ text: TIP, opacity: 1 })
+
+    // The click saves a backup file (thrown away with the test's browser)...
+    const [download] = await Promise.all([page.waitForEvent('download'), dot.click()])
+    expect(download.suggestedFilename()).toMatch(/^boardkit-backup-\d{4}-\d{2}-\d{2}\.json$/)
+    // ...and with a fresh backup there is nothing left to say: the dot goes.
+    await expect(dot).toHaveCount(0)
+  })
+})

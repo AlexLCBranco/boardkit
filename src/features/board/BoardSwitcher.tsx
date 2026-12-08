@@ -35,7 +35,7 @@ import {
 import { findLinkedMap, type LinkedMap } from "../../store/linkedMap";
 import { BackgroundPanel } from "./BackgroundPanel";
 import { exportBackup, importBackup } from "./backup";
-import { AutomaticBackupItems, BackupStatusLine, useBackupAttention } from "./BackupMenuItems";
+import { AutomaticBackupItems, BackupDot, BackupStatusLine } from "./BackupMenuItems";
 import styles from "./BoardSwitcher.module.css";
 import { useBoardLinkMenu } from "./links";
 import { NewBoardDialog } from "./NewBoardDialog";
@@ -61,11 +61,12 @@ export function BoardSwitcher() {
   const createBoardFromLayout = useCreateBoardFromLayout();
   const duplicateBoard = useDuplicateBoard();
   const deleteBoard = useDeleteBoard();
-  const backupNeedsAttention = useBackupAttention();
   const boardUrl = useBoardUrl();
   const linkMenu = useBoardLinkMenu();
   const fileInput = useRef<HTMLInputElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  // Held here so the backup dot can open the menu too.
+  const [menuOpen, setMenuOpen] = useState(false);
   const [choosingBackground, setChoosingBackground] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   // Looked up as the question opens, so it names the map as Linkkit has it now.
@@ -98,14 +99,13 @@ export function BoardSwitcher() {
       <InlineEditable value={name} onCommit={renameBoard} ariaLabel="Board name" className={styles.name} />
       {boardUrl && <LinkIcon url={boardUrl} />}
       {linkMenu.menu}
-      <DropdownMenu>
+      <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
         <DropdownMenuTrigger asChild>
           <button
             ref={triggerRef}
             type="button"
             className={styles.trigger}
             aria-label="Switch board"
-            data-attention={backupNeedsAttention}
           >
             ▾
           </button>
@@ -156,6 +156,7 @@ export function BoardSwitcher() {
           <AutomaticBackupItems />
         </DropdownMenuContent>
       </DropdownMenu>
+      <BackupDot onOpenMenu={() => setMenuOpen(true)} />
       {/* Keyed by board, so switching boards while it is open drops an unsaved
           preview instead of applying it to the wrong board. */}
       {choosingBackground && (

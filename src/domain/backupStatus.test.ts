@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   BACKUP_STALE_AFTER_MS,
+  backupDot,
   backupFileName,
   backupNeedsAttention,
   backupsNewestFirst,
@@ -134,5 +135,44 @@ describe("backupNeedsAttention", () => {
       expect(backupNeedsAttention({ status, warning: null, lastBackupAt: old, now: NOW })).toBe(true);
       expect(backupNeedsAttention({ status, warning: null, lastBackupAt: null, now: NOW })).toBe(true);
     }
+  });
+});
+
+describe("backupDot (BD-8: the dot says what it means)", () => {
+  const old = NOW - 9 * DAY;
+  const recent = NOW - HOUR;
+
+  it("no dot while backups are fine", () => {
+    expect(backupDot({ status: "active", warning: null, lastBackupAt: null, now: NOW })).toBeNull();
+    expect(backupDot({ status: "off", warning: null, lastBackupAt: recent, now: NOW })).toBeNull();
+  });
+
+  it("with no backup, or an old one: says so, and a click saves one", () => {
+    expect(backupDot({ status: "off", warning: null, lastBackupAt: null, now: NOW })).toEqual({
+      tip: "Your boards have no backup yet. Click to save one.",
+      action: "back-up",
+    });
+    expect(backupDot({ status: "unsupported", warning: null, lastBackupAt: old, now: NOW })).toEqual({
+      tip: "Your last backup was 9 days ago. Click to save a new one.",
+      action: "back-up",
+    });
+  });
+
+  it("when automatic backup has stopped: says why, and a click fixes that", () => {
+    expect(backupDot({ status: "needs-permission", warning: null, lastBackupAt: recent, now: NOW })).toEqual({
+      tip: "Backups are paused. Click to turn them back on.",
+      action: "resume",
+    });
+    expect(backupDot({ status: "folder-error", warning: "x", lastBackupAt: recent, now: NOW })).toEqual({
+      tip: "Backups can't be saved to your folder. Click to pick a folder.",
+      action: "choose-folder",
+    });
+  });
+
+  it("when a board is held back from backups: a click opens the menu that explains", () => {
+    expect(backupDot({ status: "active", warning: "“Week 36” couldn't be read", lastBackupAt: recent, now: NOW })).toEqual({
+      tip: "A board is missing from your backups. Click to see why.",
+      action: "open-menu",
+    });
   });
 });

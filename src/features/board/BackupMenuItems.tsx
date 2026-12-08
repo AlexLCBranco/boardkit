@@ -2,7 +2,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
 } from "../../components/ui/dropdown-menu";
-import { backupNeedsAttention, formatBackupAge } from "../../domain/backupStatus";
+import { backupDot, formatBackupAge, type BackupDotAction } from "../../domain/backupStatus";
 import { useNow } from "../../hooks/useNow";
 import {
   useAutoBackupStatus,
@@ -17,13 +17,41 @@ import styles from "./BackupMenuItems.module.css";
 /** How often "9 days ago" is recomputed while the page stays open. */
 const TICK_MS = 60_000;
 
-/** Whether the switcher should show its attention dot. */
-export function useBackupAttention(): boolean {
+/**
+ * The small orange dot beside the board's name (BD-8). It means "your backup
+ * needs you": no backup yet, none for a week, or automatic backup has
+ * stopped. Pointing at it says which, in plain words, and a click does the
+ * thing it asks for (`domain/backupStatus.ts` `backupDot`). Renders nothing
+ * while backups are fine.
+ *
+ * `onOpenMenu` opens the board menu, for the one case whose answer is a
+ * line of text there rather than an action.
+ */
+export function BackupDot({ onOpenMenu }: { readonly onOpenMenu: () => void }) {
   const status = useAutoBackupStatus();
   const warning = useBackupWarning();
   const lastBackupAt = useLastBackupAt();
   const now = useNow(TICK_MS);
-  return backupNeedsAttention({ status, warning, lastBackupAt, now });
+  const dot = backupDot({ status, warning, lastBackupAt, now });
+  if (!dot) return null;
+
+  const actions: Record<BackupDotAction, () => void> = {
+    "back-up": () => void exportBackup(),
+    resume: () => void resumeBackups(),
+    "choose-folder": () => void chooseBackupFolder(),
+    "open-menu": onOpenMenu,
+  };
+
+  return (
+    <button
+      type="button"
+      className={styles.dot}
+      onClick={actions[dot.action]}
+      data-control="backup-dot"
+      aria-label={dot.tip}
+      data-tip={dot.tip}
+    />
+  );
 }
 
 /**

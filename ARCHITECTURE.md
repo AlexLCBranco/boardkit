@@ -1506,3 +1506,12 @@ depends on it.
   `useUndoLabel` / `useRedoLabel` (a string or `null`), so they re-render
   only when the name changes. Enabled is `--text-primary`; disabled fades
   only the arrow (`--disabled-icon-opacity`), so the tooltip stays readable.
+- The backup dot is a button with a rule (v0.0.118, BD-8). It was a
+  pseudo-element on the board menu's "▾" with no label. Now
+  `domain/backupStatus.ts` `backupDot` returns what the dot says and what a
+  click does (`back-up`, `resume`, `choose-folder`, `open-menu`), or `null`
+  for no dot; `backupNeedsAttention` is just "is there a dot". `BackupDot`
+  (`features/board/BackupMenuItems.tsx`) draws it beside the board's name
+  with the shared CSS tooltip. The board menu's open state is held in
+  `BoardSwitcher` so the dot can open it for the one case whose answer is
+  a line of text there (a board held back from backups).

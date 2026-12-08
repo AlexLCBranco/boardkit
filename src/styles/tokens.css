@@ -93,6 +93,10 @@
      when there is nothing to undo or redo. */
   --toolbar-icon-size: 16px;
   --disabled-icon-opacity: 0.3;
+  /* The backup dot beside the board's name: the dot, and the square you
+     click around it. */
+  --backup-dot-size: 8px;
+  --backup-dot-hit: 20px;
   /* The same strip for a list whose number format runs long (roman
      "lxxxviii", "#100"): see domain/numberStyle.ts `needsWideGutter`. */
   --card-number-gutter-wide: 44px;

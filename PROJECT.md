@@ -1,6 +1,6 @@
 # Boardkit — project summary
 
-_Last updated: 2026-12-08, v0.0.117_
+_Last updated: 2026-12-08, v0.0.118_
 
 ## What it is
 
@@ -28,6 +28,11 @@ normalised state.
 
 ## What works now
 
+- The orange dot beside the board's name means "your backup needs you".
+  Point at it and it says why (no backup yet, none for a week, or
+  automatic backup has stopped); click it and it does the fix: saves a
+  backup, turns backups back on, or lets you pick a folder. It goes away
+  when backups are fine (v0.0.118, BD-8)
 - The undo and redo arrows are bright when they can be used and faint
   when they can't. Pointing at one names the step at once: "Undo: add
   card", "Redo: rename list", or "Nothing to undo" (v0.0.117, BD-7)

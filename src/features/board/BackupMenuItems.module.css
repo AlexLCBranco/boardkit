@@ -17,3 +17,34 @@
   line-height: var(--line-tight);
   white-space: normal;
 }
+
+/* The dot beside the board's name: a backup needs the user (see
+   `BackupDot`). The button is bigger than the dot it draws, so it is easy
+   to hit; its tooltip hangs from its left edge, as it sits at the left of
+   the page. */
+.dot {
+  composes: tip tipFromLeft from "../../styles/tip.module.css";
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--backup-dot-hit);
+  height: var(--backup-dot-hit);
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+}
+
+.dot::before {
+  content: "";
+  width: var(--backup-dot-size);
+  height: var(--backup-dot-size);
+  border-radius: var(--radius-full);
+  background: var(--palette-orange);
+}
+
+.dot:hover,
+.dot:focus-visible {
+  background: var(--surface-hover);
+}

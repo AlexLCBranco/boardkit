@@ -9,13 +9,3 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 All six below: from Claude's pass over the live app (gauntlet-home.vercel.app/boardkit, v0.0.112) on 2026-12-07; the
 owner said "add all those in". They are about the Boardkit site; the whiteboard look must not get worse. Usability
 and a fluid drag come first: no change here may slow the drag.
-
-### BD-8 — The dot beside the board name says what it means
-**In short:** The small orange dot next to the board's name explains itself.
-**Batch:** B
-
-Today the dot has no label; its meaning has to be guessed.
-- First find out in the code what the dot means and put it in the report. Then give it a tooltip in plain words and,
-  if it marks something he should act on (for example "not saved to a file yet"), a click that does that action.
-  If it marks nothing useful, remove it.
-- Tests: e2e for the tooltip and the click (or that it is gone).

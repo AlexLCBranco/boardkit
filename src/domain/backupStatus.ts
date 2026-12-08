@@ -44,22 +44,56 @@ function plural(count: number, unit: string): string {
   return `${count} ${unit}${count === 1 ? "" : "s"} ago`;
 }
 
+/** What a click on the dot does. */
+export type BackupDotAction =
+  /** Save a backup file now. */
+  | "back-up"
+  /** Ask the browser to let automatic backup write to its folder again. */
+  | "resume"
+  /** Pick a folder for automatic backup. */
+  | "choose-folder"
+  /** Open the board menu, where the warning is written out. */
+  | "open-menu";
+
+/** The orange dot beside the board's name: what it says when pointed at,
+    and what a click on it does. */
+export interface BackupDot {
+  readonly tip: string;
+  readonly action: BackupDotAction;
+}
+
 /**
- * Whether the switcher should show its dot. Automatic backup that is working
- * never needs attention, however old the last file is; anything that has
- * stopped it (a permission click, a missing folder, an unreadable board)
- * always does; otherwise it is the plain 7-day reminder.
+ * The dot beside the board's name, or `null` for no dot. It means "your
+ * backup needs you", and says which way. Automatic backup that is working
+ * never shows it, however old the last file is; anything that has stopped
+ * it (a permission click, a missing folder, an unreadable board) always
+ * does; otherwise it is the plain 7-day reminder.
  */
-export function backupNeedsAttention(input: {
+export function backupDot(input: {
   readonly status: AutoBackupStatus;
   readonly warning: string | null;
   readonly lastBackupAt: number | null;
   readonly now: number;
-}): boolean {
+}): BackupDot | null {
   const { status, warning, lastBackupAt, now } = input;
-  if (status === "needs-permission" || status === "folder-error" || warning !== null) return true;
-  if (status === "active") return false;
-  return isBackupStale(lastBackupAt, now);
+  if (status === "needs-permission") {
+    return { tip: "Backups are paused. Click to turn them back on.", action: "resume" };
+  }
+  if (status === "folder-error") {
+    return { tip: "Backups can't be saved to your folder. Click to pick a folder.", action: "choose-folder" };
+  }
+  if (warning !== null) {
+    return { tip: "A board is missing from your backups. Click to see why.", action: "open-menu" };
+  }
+  if (status === "active" || !isBackupStale(lastBackupAt, now)) return null;
+  return lastBackupAt === null
+    ? { tip: "Your boards have no backup yet. Click to save one.", action: "back-up" }
+    : { tip: `Your last backup was ${formatBackupAge(lastBackupAt, now)}. Click to save a new one.`, action: "back-up" };
+}
+
+/** Whether the dot shows at all. */
+export function backupNeedsAttention(input: Parameters<typeof backupDot>[0]): boolean {
+  return backupDot(input) !== null;
 }
 
 const FILE_NAME = /^boardkit-backup-\d{4}-\d{2}-\d{2}-\d{4}\.json$/;

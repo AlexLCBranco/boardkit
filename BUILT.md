@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-08
+- BD-8 — The dot beside the board name says what it means (v0.0.118)
+  The orange dot next to the board's name now explains itself when you point at it ("Your boards have no backup yet. Click to save one."), and a click does what it asks.
 - BD-7 — Undo and redo look usable when they are (v0.0.117)
   The undo and redo arrows are bright when there is something to undo or redo and faint when there is not; pointing at one names the step, like "Undo: add card".
 - BD-6 — List header: title and count, the rest on hover, delete in a "⋯" menu (v0.0.116)
