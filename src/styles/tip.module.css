@@ -1,0 +1,46 @@
+/* A button's tooltip: its name (`data-tip`), drawn by CSS so it shows at once
+   instead of after the browser's one-second wait. Under the button and lined
+   up with its right edge, so it stays inside a list however near the edge
+   the button is. Always white on black: a card's or a background's own
+   colour can re-point the text tokens (`data-ink`), and a tooltip must read
+   everywhere. Used with `composes: tip from ".../styles/tip.module.css"`. */
+.tip {
+  position: relative;
+}
+
+.tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: var(--z-popover);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--ink-dark);
+  box-shadow: var(--shadow-md);
+  color: var(--ink-light);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-medium);
+  line-height: var(--line-normal);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-instant) var(--ease-standard);
+}
+
+.tip:hover::after,
+.tip:focus-visible::after {
+  opacity: 1;
+}
+
+/* An open menu says it all; a tooltip under it would only be clutter. */
+.tip[data-state="open"]::after {
+  opacity: 0;
+}
+
+/* For a button at the left of the page: the tooltip lines up with its left
+   edge instead, so it never runs off the window. */
+.tipFromLeft::after {
+  right: auto;
+  left: 0;
+}

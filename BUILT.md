@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-08
+- BD-6 — List header: title and count, the rest on hover, delete in a "⋯" menu (v0.0.116)
+  A list's header now shows only its title and count; its five buttons appear when you point at the header, each with a name that shows at once, and Delete list is inside the "⋯" menu.
 - BD-5 — Card numbers hidden by default (v0.0.115)
   A new list starts without the number column; Customise, then "1 2 3", brings it back. Lists you already have keep their numbers.
 - BD-4 — Card hover buttons say what they are (v0.0.114)

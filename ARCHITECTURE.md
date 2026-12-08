@@ -1485,3 +1485,16 @@ depends on it.
   `numbersHidden` still means shown, so lists saved before this keep their
   numbers with no migration; copies (`duplicate.ts`, `transfer.ts`) keep
   what their original has.
+- List header controls show on hover (v0.0.116, BD-6). The header always
+  shows its title and count; its buttons (collapse, thots, copy, customise,
+  "⋯") are `opacity: 0` until the header is hovered, has focus inside, or
+  its menu or customise panel is open (`data-state="open"`,
+  `data-customising`), or the whiteboard marks it
+  (`data-pointer-over-header`). Opacity only, so each button keeps its room
+  and nothing moves; on a device with no hover they always show. The × is
+  gone everywhere: "⋯" opens the header's own right-click menu under the
+  button (a synthetic `contextmenu` event, as the whiteboard already did),
+  and that menu always ends with "Delete list…". One menu, two ways in.
+- The CSS tooltip is shared: `styles/tip.module.css` (`.tip`), pulled in
+  with `composes` by the card buttons and the list header buttons, so
+  there is one tooltip look and one place to change it.

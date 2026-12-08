@@ -551,7 +551,7 @@
 }
 
 .actionButton {
-  position: relative;
+  composes: tip from "../../styles/tip.module.css";
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -583,37 +583,4 @@
   background: var(--border-strong);
 }
 
-/* A button's tooltip: its name (`data-tip`), drawn by CSS so it shows at once
-   instead of after the browser's one-second wait. Under the button and lined
-   up with its right edge, so it stays inside the list however near the edge
-   the button is. Always white on black: a card's own colour can re-point the
-   text tokens (`data-ink`), and a tooltip must read on every card. */
-.actionButton::after {
-  content: attr(data-tip);
-  position: absolute;
-  top: calc(100% + var(--space-1));
-  right: 0;
-  z-index: var(--z-popover);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--ink-dark);
-  box-shadow: var(--shadow-md);
-  color: var(--ink-light);
-  font-size: var(--font-size-xs);
-  font-weight: var(--weight-medium);
-  line-height: var(--line-normal);
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--duration-instant) var(--ease-standard);
-}
-
-.actionButton:hover::after,
-.actionButton:focus-visible::after {
-  opacity: 1;
-}
-
-/* The open move menu says it all; a tooltip under it would only be clutter. */
-.actionButton[data-state="open"]::after {
-  opacity: 0;
-}
+/* Each button's tooltip (`data-tip`) is the shared one: styles/tip.module.css. */

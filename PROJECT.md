@@ -1,6 +1,6 @@
 # Boardkit — project summary
 
-_Last updated: 2026-12-08, v0.0.115_
+_Last updated: 2026-12-08, v0.0.116_
 
 ## What it is
 
@@ -28,6 +28,11 @@ normalised state.
 
 ## What works now
 
+- A list's header shows its title and count. Point at the header and its
+  buttons appear (collapse, thots, copy as image, customise, "⋯"), each
+  with a name that shows at once; nothing moves. Delete list is inside
+  "⋯" (and the right-click menu), no longer one click away; it still asks
+  first and undo brings the list back (v0.0.116, BD-6)
 - A new list starts with its card numbers hidden; Customise → "1 2 3"
   shows them. Lists made before keep what they had (v0.0.115, BD-5)
 - A card's four hover buttons are clear pictures (note, palette, arrow,

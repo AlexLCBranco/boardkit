@@ -142,11 +142,11 @@ function ListColumnImpl({ listId }: ListColumnProps) {
   const isCollapsed = useIsListCollapsed(listId);
   // Just made with "Add a list" + Enter: its card field opens at once.
   const cardFieldWanted = useCardFieldRequest((s) => s.listId === listId);
-  // On the gauntlet whiteboard: slim "+", a "⋯" menu, hover-only controls.
+  // On the gauntlet whiteboard: slim "+", the count at the header's end.
   const whiteboard = useWhiteboardMode();
   const headerRef = useRef<HTMLElement>(null);
 
-  // "⋯" (whiteboard): the header's own right-click menu, opened under it.
+  // "⋯": the header's own right-click menu, opened under the button.
   function openListMenu(event: ReactMouseEvent<HTMLButtonElement>) {
     const at = event.currentTarget.getBoundingClientRect();
     headerRef.current?.dispatchEvent(
@@ -176,6 +176,15 @@ function ListColumnImpl({ listId }: ListColumnProps) {
   // outside this list is touched.
   const [columnThotsMode, setColumnThotsMode] = useState<ColumnThotsMode>("hidden");
   const singleThots = isSingleThots(list);
+
+  const thotsLabel =
+    nextColumnThotsMode(columnThotsMode, singleThots) === "hidden"
+      ? "Hide thots on every card"
+      : singleThots
+        ? "Show thots on every card"
+        : columnThotsMode === "hidden"
+          ? "Show pregame thots on every card"
+          : "Show postgame thots on every card";
 
   function cycleColumnThotsMode() {
     setColumnThotsMode((mode) => nextColumnThotsMode(mode, singleThots));
@@ -401,14 +410,10 @@ function ListColumnImpl({ listId }: ListColumnProps) {
         Just one thots box per card
       </ContextMenuCheckboxItem>
       <ListTransferItems listId={listId} />
-      {(isCollapsed || whiteboard) && (
-        <>
-          <ContextMenuSeparator />
-          <ContextMenuItem variant="destructive" onSelect={() => setIsDeleteConfirmOpen(true)}>
-            Delete list…
-          </ContextMenuItem>
-        </>
-      )}
+      <ContextMenuSeparator />
+      <ContextMenuItem variant="destructive" onSelect={() => setIsDeleteConfirmOpen(true)}>
+        Delete list…
+      </ContextMenuItem>
     </ContextMenuContent>
   );
 
@@ -476,7 +481,14 @@ function ListColumnImpl({ listId }: ListColumnProps) {
           clicks inside it never bubble through the header's drag listeners. */}
       <ContextMenu>
         <ContextMenuTrigger asChild>
-      <header ref={headerRef} className={styles.header} data-list-header {...attributes} {...listeners}>
+      <header
+        ref={headerRef}
+        className={styles.header}
+        data-list-header
+        data-customising={isCustomizeOpen ? "" : undefined}
+        {...attributes}
+        {...listeners}
+      >
         {list.status && <StatusBadge status={list.status} />}
         {list.icon && <Icon name={list.icon} className={styles.headerIcon} />}
         <h2 className={styles.title}>
@@ -501,8 +513,12 @@ function ListColumnImpl({ listId }: ListColumnProps) {
         ) : (
           <span className={styles.count}>{cardCount}</span>
         )}
-        {/* Each control here has a fixed marker (`data-control`), for code
-            that must find it whatever its text (the gauntlet whiteboard). */}
+        {/* Only the title and the count always show: the controls below
+            appear while the pointer is on the header (BD-6), in room they
+            always keep, so nothing moves. Each has a fixed marker
+            (`data-control`), for code that must find it whatever its text
+            (the gauntlet whiteboard), and its name as a tooltip (`data-tip`,
+            styles/tip.module.css). Delete is inside "⋯", never one click away. */}
         <button
           type="button"
           className={styles.collapseButton}
@@ -510,7 +526,7 @@ function ListColumnImpl({ listId }: ListColumnProps) {
           data-control="collapse"
           data-capture-exclude="true"
           aria-label="Collapse list"
-          title="Collapse list"
+          data-tip="Collapse list"
         >
           ‹
         </button>
@@ -520,15 +536,8 @@ function ListColumnImpl({ listId }: ListColumnProps) {
           onClick={cycleColumnThotsMode}
           data-control="thots"
           data-capture-exclude="true"
-          aria-label={
-            nextColumnThotsMode(columnThotsMode, singleThots) === "hidden"
-              ? "Hide thots on every card"
-              : singleThots
-                ? "Show thots on every card"
-                : columnThotsMode === "hidden"
-                  ? "Show pregame thots on every card"
-                  : "Show postgame thots on every card"
-          }
+          aria-label={thotsLabel}
+          data-tip={thotsLabel}
         >
           ▤
         </button>
@@ -539,7 +548,7 @@ function ListColumnImpl({ listId }: ListColumnProps) {
           data-control="copy"
           data-capture-exclude="true"
           aria-label="Copy list as image"
-          title="Copy list as image"
+          data-tip={copyState === "copied" ? "Copied" : copyState === "error" ? "Could not copy" : "Copy list as image"}
         >
           {copyState === "copied" ? "✓" : copyState === "error" ? "!" : "⧉"}
         </button>
@@ -551,33 +560,21 @@ function ListColumnImpl({ listId }: ListColumnProps) {
           data-control="customise"
           data-capture-exclude="true"
           aria-label="Customise list"
+          data-tip="Customise list"
         >
           <span className={styles.customizeSwatch} style={accent ? { background: accent } : undefined} />
         </button>
-        {whiteboard ? (
-          <button
-            type="button"
-            className={styles.deleteButton}
-            onClick={openListMenu}
-            data-control="menu"
-            data-capture-exclude="true"
-            aria-label="List actions"
-            title="More: duplicate, move, delete…"
-          >
-            ⋯
-          </button>
-        ) : (
-          <button
-            type="button"
-            className={styles.deleteButton}
-            onClick={() => setIsDeleteConfirmOpen(true)}
-            data-control="delete"
-            data-capture-exclude="true"
-            aria-label="Delete list"
-          >
-            ×
-          </button>
-        )}
+        <button
+          type="button"
+          className={styles.menuButton}
+          onClick={openListMenu}
+          data-control="menu"
+          data-capture-exclude="true"
+          aria-label="List actions"
+          data-tip="More: copy, move or delete this list"
+        >
+          ⋯
+        </button>
       </header>
         </ContextMenuTrigger>
         {menuContent}

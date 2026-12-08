@@ -10,17 +10,6 @@ All six below: from Claude's pass over the live app (gauntlet-home.vercel.app/bo
 owner said "add all those in". They are about the Boardkit site; the whiteboard look must not get worse. Usability
 and a fluid drag come first: no change here may slow the drag.
 
-### BD-6 — List header: title and count, the rest on hover, delete in a "⋯" menu
-**In short:** A list's header shows its title and count; its controls appear on hover and delete moves into a menu.
-**Batch:** B
-
-Today five unnamed icons are always on show (collapse, thots, copy as image, customise, delete) and the delete × is
-one click away, next to Customise. The owner asked for the same on the whiteboard on 2026-10-20.
-- Always visible: title and the count pill (he likes the pill as it is). On hover or when the list is selected:
-  collapse, thots, copy as image, customise, and a "⋯" menu that holds Delete list. Nothing moves when they appear.
-- Every control has a plain-words tooltip. Undo always brings a deleted list back, as today.
-- Tests: e2e for hidden / shown on hover, delete through the menu, undo restores.
-
 ### BD-7 — Undo and redo look usable when they are
 **In short:** The undo and redo arrows are clearly lit when there is something to undo or redo, and dim only when not.
 **Batch:** B
