@@ -55,7 +55,9 @@ test.describe('BD-6: a list header shows its title and count; the rest on hover'
           return { text: style.content.slice(1, -1), opacity: Number(style.opacity) }
         })
       await header.getByRole('button', { name: 'List title' }).hover()
-      expect(await tooltip()).toEqual({ text: tip, opacity: 0 })
+      // Polled: the pointer may just have left this button (a new list
+      // appears under it), and its tooltip takes a moment to fade.
+      await expect.poll(tooltip).toEqual({ text: tip, opacity: 0 })
       await button.hover()
       await expect.poll(tooltip, { timeout: 500 }).toEqual({ text: tip, opacity: 1 })
       await expect(button).not.toHaveAttribute('title')
