@@ -10,14 +10,6 @@ All six below: from Claude's pass over the live app (gauntlet-home.vercel.app/bo
 owner said "add all those in". They are about the Boardkit site; the whiteboard look must not get worse. Usability
 and a fluid drag come first: no change here may slow the drag.
 
-### BD-5 — Card numbers hidden by default
-**In short:** New lists start without the number column; turning it on stays one click in Customise.
-**Batch:** A
-
-Owner, 2026-11-12: numbering and card size configurable, "with the default smaller".
-- A new list starts with Numbers: Hidden. Lists that exist keep what they have.
-- Tests: unit for the new default; e2e that a new list shows no numbers and that 1 2 3 brings them back.
-
 ### BD-6 — List header: title and count, the rest on hover, delete in a "⋯" menu
 **In short:** A list's header shows its title and count; its controls appear on hover and delete moves into a menu.
 **Batch:** B

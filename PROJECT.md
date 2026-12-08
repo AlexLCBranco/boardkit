@@ -1,6 +1,6 @@
 # Boardkit — project summary
 
-_Last updated: 2026-12-08, v0.0.114_
+_Last updated: 2026-12-08, v0.0.115_
 
 ## What it is
 
@@ -28,6 +28,8 @@ normalised state.
 
 ## What works now
 
+- A new list starts with its card numbers hidden; Customise → "1 2 3"
+  shows them. Lists made before keep what they had (v0.0.115, BD-5)
 - A card's four hover buttons are clear pictures (note, palette, arrow,
   bin) in bigger squares; pointing at one shows its name at once, and
   delete stands apart at the end (v0.0.114, BD-4)

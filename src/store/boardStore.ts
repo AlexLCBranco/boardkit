@@ -9,6 +9,7 @@ import { createBoardId, createCardId, createListId } from "../domain/ids";
 import { EMPTY_HISTORY, pushEntry, stepRedo, stepUndo, type BoardPatch, type History } from "../domain/history";
 import { cardRoom, isListFull, MAX_CARDS_PER_LIST } from "../domain/limits";
 import { mergeBoardLists, mergeBoards, sameValue, shareUnchanged } from "../domain/merge";
+import { newList } from "../domain/newList";
 import { insertAt, moveBetweenLists, moveList, moveWithinList, placeCards } from "../domain/ordering";
 import { boardContent, type BackupBoard } from "../domain/persistence";
 import { createEmptyBoard, createSeedBoard } from "../domain/seed";
@@ -427,7 +428,7 @@ export const useBoardStore = create<BoardStore>()(readOnlyGuard((set, get) => ({
     set((state) => {
       const id = createListId();
       return withHistory(state, {
-        lists: { ...state.lists, [id]: { id, title } },
+        lists: { ...state.lists, [id]: newList(id, title) },
         listOrder: [...state.listOrder, id],
         cardOrder: { ...state.cardOrder, [id]: [] },
       });

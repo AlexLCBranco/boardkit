@@ -1,4 +1,5 @@
 import { createCardId, createListId } from "./ids";
+import { newList } from "./newList";
 import type { BoardState, Card, CardId, List, ListId } from "./types";
 
 /**
@@ -24,7 +25,7 @@ export function createBoard(blueprints: readonly ListBlueprint[]): BoardState {
   for (const blueprint of blueprints) {
     const listId = createListId();
 
-    lists[listId] = { id: listId, title: blueprint.title };
+    lists[listId] = newList(listId, blueprint.title);
     listOrder.push(listId);
     cardOrder[listId] = [];
 

@@ -1478,3 +1478,10 @@ depends on it.
   The tooltip is always `--ink-light` on `--ink-dark`, because a card's
   colour can re-point the text tokens (`data-ink`). Icons are lucide
   (as `CheckCircle`), sized by `--card-action-size` / `--card-action-icon`.
+- New lists start with numbers hidden (v0.0.115, BD-5). `domain/newList.ts`
+  is the one place a brand-new list is made (`addList` in the store, and
+  `createBoard` for a first run's starter lists): it sets
+  `numbersHidden: true`. The saved format is unchanged and an absent
+  `numbersHidden` still means shown, so lists saved before this keep their
+  numbers with no migration; copies (`duplicate.ts`, `transfer.ts`) keep
+  what their original has.

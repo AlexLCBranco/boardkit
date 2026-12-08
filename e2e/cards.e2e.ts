@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { addCard, listAt, opacityOf, openBoard, titleLines } from './helpers'
+import { addCard, addList, listAt, opacityOf, openBoard, titleLines } from './helpers'
 
 test.describe('BD-3: a card title uses the whole card width', () => {
   // Short enough for one line across the card, too long for half of it.
@@ -137,5 +137,27 @@ test.describe('BD-4: a card\'s hover buttons say what they are', () => {
     await cards.nth(0).locator('[data-control="delete"]').hover()
     expect(await zIndex(0)).not.toBe('auto')
     expect(await zIndex(1)).toBe('auto')
+  })
+})
+
+test.describe('BD-5: card numbers are hidden by default', () => {
+  test('a new list shows no numbers, and "1 2 3" brings them back', async ({ page }) => {
+    await openBoard(page)
+    const list = await addList(page, 'Throwaway list')
+    const first = await addCard(list, 'First card')
+    const second = await addCard(list, 'Second card')
+
+    await expect(list.locator('[data-numbered]')).toHaveCount(0)
+    await expect(first).not.toContainText('1')
+
+    // One click in Customise.
+    await list.locator('header [data-control="customise"]').click()
+    const panel = page.getByRole('dialog')
+    await expect(panel.getByRole('button', { name: 'Hidden', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await panel.getByRole('button', { name: '1 2 3', exact: true }).click()
+
+    await expect(list.locator('[data-numbered]')).toHaveCount(2)
+    await expect(first).toContainText('1')
+    await expect(second).toContainText('2')
   })
 })
