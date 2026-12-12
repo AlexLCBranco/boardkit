@@ -23,3 +23,15 @@ Today: the browser tab and the app's texts say "Boardkit" and "Linkkit".
 - Nothing in addresses, file names, the repo name, package names or storage keys (`boardkit:…`) changes.
 **Tests:** unit or e2e: the tab title reads "BoardKit"; a search of the built page's visible text finds no "Boardkit" and
 no "Linkkit".
+
+### BD-10 — Colour or style only the words you selected in a card or a list title
+**In short:** Select a few words in a card or a list's title and make just those red, bold and so on.
+From the owner, 2026-12-10 and 2026-12-12, for gauntlet GT-52: "not just the full text but like a portion of the text
+that i select with the cursor". Today a card's text and a list's title are plain text, so they cannot hold coloured words.
+- While typing in a card or a list title, selecting part of the text shows a small bar above it: colour (the board's
+  colours), bold, italic, underline, strikethrough, highlight. It changes only the selected part.
+- Saved with the board; old boards open unchanged (a plain title reads as before); copy / paste of a card keeps it;
+  undo takes one change back. The board on the whiteboard (the gauntlet) draws the styled words the same way.
+- Searching, sorting and anything else that reads a title still read its plain words.
+**Tests:** e2e: colour two words of a card, reload → still coloured, the rest untouched; the same in a list title; copy /
+paste keeps it; undo; a board saved before this item opens unchanged.
