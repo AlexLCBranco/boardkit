@@ -82,7 +82,7 @@ describe("createWhiteboardBoard", () => {
     expect(registry().boards.map((b) => b.id)).toEqual([A, B, first, second]);
   });
 
-  it("works where Boardkit was never opened: the new board is the whole list", async () => {
+  it("works where BoardKit was never opened: the new board is the whole list", async () => {
     const { createWhiteboardBoard } = await whiteboardStore();
     const id = createWhiteboardBoard("Untitled");
     expect(registry()).toEqual({ ...registry(), activeBoardId: id, boards: [{ id, name: "Untitled" }] });

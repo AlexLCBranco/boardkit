@@ -17,8 +17,8 @@ export function EmbedBackupStrip() {
       <div className={styles.text}>
         <p className={styles.body}>
           {paused
-            ? "Boardkit’s automatic backups are paused until you allow the folder again."
-            : "Boardkit can’t write to its backup folder."}
+            ? "BoardKit’s automatic backups are paused until you allow the folder again."
+            : "BoardKit can’t write to its backup folder."}
         </p>
       </div>
       <div className={styles.actions}>

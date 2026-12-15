@@ -46,7 +46,7 @@ function titles(boardId: BoardId): string[][] {
   return board.listOrder.map((listId) => board.cardOrder[listId].map((id) => board.cards[id].title));
 }
 
-/** The whiteboard's Boardkit, as it loads it: embed mode, no board open. */
+/** The whiteboard's BoardKit, as it loads it: embed mode, no board open. */
 async function whiteboard() {
   vi.resetModules();
   const embed = await import("../../store/embedStore");

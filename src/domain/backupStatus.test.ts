@@ -69,7 +69,7 @@ describe("backupsToDelete", () => {
     expect(backupsToDelete(names, names.at(-1)!, 3)).toEqual(names.slice(0, 22));
   });
 
-  it("never touches exports, Linkkit's backups or other files", () => {
+  it("never touches exports, LinkKit's backups or other files", () => {
     const ours = dailyBackups(22);
     const others = ["notes.txt", "boardkit-backup-2026-10-01.json", "linkkit-backup-2026-10-01-0900.json"];
     const doomed = backupsToDelete([...others, ...ours], ours.at(-1)!);

@@ -5,7 +5,7 @@ import { findLinkedMap } from "./linkedMap";
 
 const BOARD = "board00001" as BoardId;
 
-/** Linkkit's keys as a plain object, read the way `localStorage` would be. */
+/** LinkKit's keys as a plain object, read the way `localStorage` would be. */
 function storage(entries: Record<string, unknown>) {
   return (key: string) => (key in entries ? (typeof entries[key] === "string" ? (entries[key] as string) : JSON.stringify(entries[key])) : null);
 }
@@ -15,7 +15,7 @@ const linked = (name: string, linkedBoard: string) => ({ version: 2, rev: 3, map
 const plain = (name: string) => ({ version: 1, rev: 3, map: { id: "x", name } });
 
 describe("findLinkedMap", () => {
-  it("names the map in Linkkit's list whose record links this board", () => {
+  it("names the map in LinkKit's list whose record links this board", () => {
     const read = storage({
       "linkkit:registry": registry({ id: "m1", name: "Other" }, { id: "m2", name: "Rent or buy" }),
       "linkkit:map:m1": plain("Other"),
@@ -32,11 +32,11 @@ describe("findLinkedMap", () => {
     expect(findLinkedMap(BOARD, read)).toBeNull();
   });
 
-  it("finds nothing where Linkkit has never been opened", () => {
+  it("finds nothing where LinkKit has never been opened", () => {
     expect(findLinkedMap(BOARD, storage({}))).toBeNull();
   });
 
-  it("finds a linked map in Linkkit's trash, and says so", () => {
+  it("finds a linked map in LinkKit's trash, and says so", () => {
     const read = storage({
       "linkkit:registry": registry(),
       "linkkit:trash:maps": { version: 1, maps: [{ id: "m2", name: "Rent or buy", boxes: 4, deletedAt: 1 }] },
@@ -53,14 +53,14 @@ describe("findLinkedMap", () => {
     expect(findLinkedMap(BOARD, read)?.name).toBe("From the list");
   });
 
-  it("names the map after the board as Boardkit's list has it now (renamed here; Linkkit's record still has the old name)", () => {
+  it("names the map after the board as BoardKit's list has it now (renamed here; LinkKit's record still has the old name)", () => {
     const read = storage({
       "boardkit:registry": { version: 1, boards: [{ id: BOARD, name: "Relocate" }], activeBoardId: BOARD },
       "linkkit:registry": registry({ id: "m1", name: "Move?" }),
       "linkkit:map:m1": linked("Move?", BOARD),
     });
     expect(findLinkedMap(BOARD, read)).toEqual({ name: "Relocate", inTrash: false });
-    // A blank board name leaves Linkkit's.
+    // A blank board name leaves LinkKit's.
     const blank = storage({
       "boardkit:registry": { version: 1, boards: [{ id: BOARD, name: " " }], activeBoardId: BOARD },
       "linkkit:registry": registry({ id: "m1", name: "Move?" }),

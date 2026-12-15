@@ -8,7 +8,7 @@ describe("refusedText", () => {
       "Can't undo further: “Rent” was changed in another tab.",
     );
     expect(refusedText([{ kind: "background", title: "The background" }], "redo", true)).toBe(
-      "Can't redo further: The background was changed in Linkkit or another tab.",
+      "Can't redo further: The background was changed in LinkKit or another tab.",
     );
   });
 });

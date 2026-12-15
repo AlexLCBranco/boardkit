@@ -2,8 +2,8 @@
 import "./prepare";
 
 /**
- * What the gauntlet whiteboard imports from Boardkit: a board as a
- * whiteboard object, drawn and edited by Boardkit's own components. See
+ * What the gauntlet whiteboard imports from BoardKit: a board as a
+ * whiteboard object, drawn and edited by BoardKit's own components. See
  * `WhiteboardBoard.tsx`.
  */
 export { WhiteboardBoard, type WhiteboardBoardProps } from "./WhiteboardBoard";

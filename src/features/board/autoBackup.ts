@@ -51,7 +51,7 @@ let rerun = false;
 /** The boards as last written, so a switch or rename-back that changes
     nothing does not spend one of the 20 slots on an identical file. */
 let lastWritten: string | null = null;
-/** Whether this copy of Boardkit writes the backups. With Boardkit open in
+/** Whether this copy of BoardKit writes the backups. With BoardKit open in
     several tabs and canvas frames at once, only one does (a Web Lock), or
     each would write its own file of the same boards and the 20 kept files
     would cover minutes instead of days. The others still show the status,
@@ -62,7 +62,7 @@ const WRITER_LOCK = "boardkit-auto-backup";
 let channel: BroadcastChannel | null = null;
 
 /** Storage keys whose change is a change to what a backup holds: a board
-    (Linkkit writes linked boards here too) and the board list. */
+    (LinkKit writes linked boards here too) and the board list. */
 const BACKED_UP_KEYS = ["boardkit:board:", "boardkit:registry"];
 
 /** Off on a preview of the gauntlet site, whose test boards must never
@@ -108,7 +108,7 @@ export function initAutoBackup(): () => void {
 }
 
 /**
- * The other copies of Boardkit (tabs, canvas frames): waits for the writer's
+ * The other copies of BoardKit (tabs, canvas frames): waits for the writer's
  * lock and holds it until stopped or the page closes; hears when another copy
  * changes the folder; and backs up changes made elsewhere, since the writer
  * may not have the edited board open. Without Web Locks (older browsers)

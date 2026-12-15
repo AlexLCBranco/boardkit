@@ -14,7 +14,7 @@
  *                                                 being typed: don't unload)
  *                    { type: "stone:scroll-to", x, y }
  *
- * The same protocol is in Linkkit (`app: "linkkit"`).
+ * The same protocol is in LinkKit (`app: "linkkit"`).
  */
 export interface Embed {
   readonly id: string;

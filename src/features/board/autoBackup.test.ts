@@ -134,7 +134,7 @@ function board(id: BoardId, name: string, card: string): BackupBoard {
 
 /** Runs every pending promise; timers stay frozen. `setImmediate` is Node's
     (left real by the fake timers); the app's types don't declare it. */
-/** Boardkit's home address (local development counts as home). */
+/** BoardKit's home address (local development counts as home). */
 const HOME = { hostname: "localhost" };
 const { setImmediate } = globalThis as unknown as { setImmediate: (run: () => void) => void };
 const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
@@ -273,7 +273,7 @@ describe("after edits", () => {
   });
 });
 
-describe("several copies of Boardkit open (tabs, canvas frames)", () => {
+describe("several copies of BoardKit open (tabs, canvas frames)", () => {
   /** What the browser sends every other copy when one saves a board. */
   function storageEvent(key: string): Event {
     const event = new Event("storage");

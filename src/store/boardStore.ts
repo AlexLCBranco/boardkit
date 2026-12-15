@@ -389,7 +389,7 @@ const CONTENT_KEYS = [
 ] as const satisfies readonly (keyof BoardStore)[];
 
 /**
- * A board a newer Boardkit saved is read-only (see `isReadOnlyBoard`). Rather
+ * A board a newer BoardKit saved is read-only (see `isReadOnlyBoard`). Rather
  * than every action checking that, every update goes through here, which
  * drops whatever it would change on such a board. Board-level updates still
  * pass: switching away, making or deleting a board, and the board list.
@@ -851,7 +851,7 @@ export const useBoardStore = create<BoardStore>()(readOnlyGuard((set, get) => ({
   // Undo and redo apply a recorded patch directly and move it between the
   // two stacks -- they never go through `withHistory`, or undoing would push
   // a fresh "undo the undo" entry and the redo stack could never be reached.
-  // A step whose items were changed in another tab (or Linkkit) since is
+  // A step whose items were changed in another tab (or LinkKit) since is
   // refused, and the user told why (`domain/history.ts`).
   //
   // Both are ignored mid-drag: undoing under a lifted card would rewrite the
@@ -1067,9 +1067,9 @@ export function createWhiteboardBoard(name: string, boardId: BoardId = createBoa
  * The gauntlet whiteboard takes back a board its "New board" made, once
  * that board's widget is gone (its creation undone, or it was deleted), if
  * the board is still as it was made: no lists, nothing in its trash, still
- * named `name` (owner, 2026-10-20). Deleted for good, as Boardkit's own
+ * named `name` (owner, 2026-10-20). Deleted for good, as BoardKit's own
  * board delete is (there is no board trash). A board with anything in it is
- * never deleted here, nor the last board in the list (as in Boardkit: the
+ * never deleted here, nor the last board in the list (as in BoardKit: the
  * app always has one to show). Returns whether it was. `createWhiteboardBoard(name,
  * boardId)` puts it back, same id, if the widget comes back (a redo).
  */
@@ -1118,7 +1118,7 @@ export function readWhiteboardBoard(boardId: BoardId): WhiteboardBoardRecord | n
 /**
  * Stores `board` as board `boardId` (a new id by default), listed under
  * `name` (kept if it is listed already): a copy the whiteboard made, or
- * one it puts back (a redo). Its trash is not carried over, as Boardkit's
+ * one it puts back (a redo). Its trash is not carried over, as BoardKit's
  * own "Duplicate this board" leaves it. Not opened, and the board the app
  * opens next stays as it was. Its id, or `null` when it could not be stored.
  */
@@ -1134,7 +1134,7 @@ export function writeWhiteboardBoard(name: string, board: BoardState, boardId: B
 
 /**
  * Deletes board `boardId` for good, its content and its entry in the board
- * list, as Boardkit's own board delete does (there is no board trash): the
+ * list, as BoardKit's own board delete does (there is no board trash): the
  * whiteboard takes back a copy it made once the copy is undone. Never the
  * last board. Its background image stays (the board it was copied from
  * shows it, and a redo brings the copy back). Returns whether it was.
@@ -1239,8 +1239,8 @@ if (typeof document !== "undefined") {
 }
 
 /*
- * Other tabs. Two tabs of Boardkit -- or, on the shared site, Boardkit and
- * Linkkit -- may have the same board open. Each saves the whole record, so
+ * Other tabs. Two tabs of BoardKit -- or, on the shared site, BoardKit and
+ * LinkKit -- may have the same board open. Each saves the whole record, so
  * without this the last save would silently undo the other's changes.
  * Two halves:
  *
@@ -1251,7 +1251,7 @@ if (typeof document !== "undefined") {
  *    same address when one tab writes, brings another tab's save in at
  *    once, merged with whatever this tab has not saved yet.
  *
- * Taking in another tab's change keeps this board's undo history (Linkkit's
+ * Taking in another tab's change keeps this board's undo history (LinkKit's
  * plan, step 27): an undo then puts back only the items its step changed,
  * and is refused when one of them was changed in the other tab too
  * (`domain/history.ts`).
@@ -1291,7 +1291,7 @@ function pullBoard(boardId: BoardId, removed: boolean): void {
     if (state.boardId !== boardId) return;
     const result = catchUpBoard(boardId, boardContent(state));
     if (result.kind === "merged") adoptBoard(result.board);
-    // Opened again, read-only, with the "newer Boardkit" notice.
+    // Opened again, read-only, with the "newer BoardKit" notice.
     else if (result.kind === "newer") useBoardStore.setState({ ...openBoard(boardId), history: EMPTY_HISTORY });
     // "deleted": the board list's own event, a moment later, switches away.
   });
@@ -1351,7 +1351,7 @@ onBoardListMerged((from, merged) => queueMicrotask(() => adoptBoardList(from, me
 
 /**
  * Another tab stored (or removed, `removed`) storage key `key`; on the
- * gauntlet whiteboard also Linkkit on the same page (a map linked to a
+ * gauntlet whiteboard also LinkKit on the same page (a map linked to a
  * board), which the browser's `storage` event never tells of.
  */
 export function takeStoredElsewhere(key: string, removed: boolean): void {

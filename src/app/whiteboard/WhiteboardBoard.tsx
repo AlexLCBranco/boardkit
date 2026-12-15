@@ -31,8 +31,8 @@ const APP_SHORTCUTS = ["search.open", "help.open", "history.undo", "history.redo
 
 export interface WhiteboardBoardProps {
   readonly boardId: string;
-  /** Being edited: Boardkit's own store holds this board, and everything
-      on it works as in Boardkit. Otherwise a picture of it, kept current. */
+  /** Being edited: BoardKit's own store holds this board, and everything
+      on it works as in BoardKit. Otherwise a picture of it, kept current. */
   readonly editing: boolean;
   /** Selected (or edited) on the whiteboard: its slim "+ Add a list" shows
       even without the pointer over it. */
@@ -43,15 +43,15 @@ export interface WhiteboardBoardProps {
 }
 
 /**
- * One Boardkit board on the gauntlet whiteboard: Boardkit's own lists and
+ * One BoardKit board on the gauntlet whiteboard: BoardKit's own lists and
  * cards (`ListColumn`, `CardItem`, the drag context, every menu), without
  * the app's toolbar (undo/redo, zoom, search, shortcuts, copy and download
  * the board), at natural size. The whiteboard scales it. No panel or board
  * background behind the lists: they sit on the whiteboard itself, and a
- * background set in Boardkit shows only there (owner, 2026-10-19).
+ * background set in BoardKit shows only there (owner, 2026-10-19).
  *
  * Only one board is edited at a time, so the board being edited lives in
- * Boardkit's own store (`openEmbeddedBoard`), with its saving, merging with
+ * BoardKit's own store (`openEmbeddedBoard`), with its saving, merging with
  * other tabs, undo, trash and recovery. The others are drawn by the same
  * components from read-only copies of their saved records.
  */
@@ -275,9 +275,9 @@ function AddListSlot({ slim }: { readonly slim: boolean }) {
 
 function Problem({ status }: { readonly status: "missing" | "damaged" | "newer" }) {
   const why = {
-    missing: "This board isn’t in Boardkit any more.",
-    damaged: "This board needs repairing: open it in Boardkit (/boardkit).",
-    newer: "This board was saved by a newer Boardkit. Reload the page.",
+    missing: "This board isn’t in BoardKit any more.",
+    damaged: "This board needs repairing: open it in BoardKit (/boardkit).",
+    newer: "This board was saved by a newer BoardKit. Reload the page.",
   }[status];
   return (
     <div className={`${styles.board} ${styles.problem}`} data-boardkit-board="" data-status={status}>

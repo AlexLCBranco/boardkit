@@ -20,7 +20,7 @@ export const SCHEMA_VERSION = 2;
 /**
  * Version 2 adds `status` (keep / maybe / cut) on lists and cards, and
  * `rev`: a count raised by every write of this record, so a writer can tell
- * whether someone else (another tab, or Linkkit, which will read and write
+ * whether someone else (another tab, or LinkKit, which will read and write
  * this same record on the shared site) stored it since it last read it. A
  * version 1 record reads as version 2 with `rev` 0 and no statuses: nothing
  * else changed, so there is nothing to migrate.
@@ -63,7 +63,7 @@ export function revOf(data: unknown): number {
   return typeof rev === "number" && Number.isSafeInteger(rev) && rev >= 0 ? rev : 0;
 }
 
-/** Whether a stored record was written by a newer Boardkit: its version is
+/** Whether a stored record was written by a newer BoardKit: its version is
     a number above the one this build writes. Never written over. */
 export function isNewerVersion(data: unknown): boolean {
   const version = isRecord(data) ? data.version : undefined;
@@ -84,7 +84,7 @@ export type BoardRead =
   | { readonly status: "ok"; readonly board: BoardState }
   | { readonly status: "repaired"; readonly board: BoardState; readonly report: RepairReport }
   | { readonly status: "unreadable" }
-  /** Written by a newer Boardkit. `board` is what this build can make of it,
+  /** Written by a newer BoardKit. `board` is what this build can make of it,
       for showing read-only, or `null` when that is nothing. */
   | { readonly status: "newer"; readonly board: BoardState | null };
 

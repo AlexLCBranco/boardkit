@@ -239,7 +239,7 @@ function ListColumnImpl({ listId }: ListColumnProps) {
     const matchThisColumn = event.shiftKey;
     const columns = event.altKey || matchThisColumn ? getAllColumns(grabbedColumn) : [grabbedColumn];
     const startX = event.clientX;
-    // Screen pixels to the column's own (see boardScale; 1 in Boardkit).
+    // Screen pixels to the column's own (see boardScale; 1 in BoardKit).
     const scale = boardScale(grabbedColumn);
     const startWidths = new Map(columns.map((col) => [col, col.getBoundingClientRect().width / scale]));
     columns.forEach((col) => col.classList.add(styles.resizing));

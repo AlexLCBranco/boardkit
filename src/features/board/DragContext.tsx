@@ -83,7 +83,7 @@ function listIdOf(entity: { data: { current?: unknown } }): ListId | undefined {
  */
 /**
  * How much the board is scaled on screen while something is dragged (see
- * `boardScale`): 1 in Boardkit. dnd-kit measures on screen, and a sortable
+ * `boardScale`): 1 in BoardKit. dnd-kit measures on screen, and a sortable
  * item's transform is applied inside the scaled board, so cards and lists
  * divide it back (`useUnscaledTransform`) or they would slide too far or
  * not far enough on the gauntlet whiteboard.

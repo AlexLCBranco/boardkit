@@ -23,7 +23,7 @@ export async function restoreAllFromFolder(): Promise<void> {
       return;
     }
   }
-  toast.error(`There are no Boardkit backups in “${folder.name}”.`);
+  toast.error(`There are no BoardKit backups in “${folder.name}”.`);
 }
 
 /** The same from one backup file, for browsers that cannot open a folder. */
@@ -41,7 +41,7 @@ export async function restoreAllFromFile(file: File): Promise<void> {
 async function restoreAll(data: unknown): Promise<void> {
   const result = await addBoardsFromBackup(data);
   if (!result) {
-    toast.error("That file is not a Boardkit backup.");
+    toast.error("That file is not a BoardKit backup.");
     return;
   }
   const { added, skipped, addedIds } = result;

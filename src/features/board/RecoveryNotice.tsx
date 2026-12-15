@@ -158,17 +158,17 @@ export function RecoveryNotice() {
 }
 
 /**
- * A board saved by a newer Boardkit than this tab's: nothing is wrong with
+ * A board saved by a newer BoardKit than this tab's: nothing is wrong with
  * it, this tab is out of date (it was open across a deploy). It is shown
  * read-only, so there is no "continue" here -- continuing would mean saving
- * over the newer version. A reload loads the newer Boardkit, which opens it
+ * over the newer version. A reload loads the newer BoardKit, which opens it
  * normally.
  */
 function NewerVersionNotice() {
   return (
     <div className={styles.notice} role="alert">
       <div className={styles.text}>
-        <p className={styles.title}>This board was saved by a newer Boardkit</p>
+        <p className={styles.title}>This board was saved by a newer BoardKit</p>
         <p className={styles.body}>
           This tab is running an older version, so the board is shown read-only and nothing you do here
           changes it. Reload the page to get the newer version and edit it. Other boards work as usual.

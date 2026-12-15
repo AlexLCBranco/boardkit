@@ -34,10 +34,10 @@ export function conflictText(conflicts: readonly MergeConflict[]): string {
 }
 
 /** "Can't undo further: “Rent” was changed in another tab." A board linked
-    to a Linkkit map may have been changed there instead; which one can't
+    to a LinkKit map may have been changed there instead; which one can't
     be told apart. */
 export function refusedText(conflicts: readonly MergeConflict[], action: "undo" | "redo", linked: boolean): string {
-  const where = linked ? "in Linkkit or another tab" : "in another tab";
+  const where = linked ? "in LinkKit or another tab" : "in another tab";
   return `Can't ${action} further: ${nameOf(conflicts[0])} was changed ${where}.`;
 }
 

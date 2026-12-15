@@ -13,8 +13,8 @@ import type { BoardState } from "./types";
  * to reverse it. A snapshot-per-step approach would instead copy the whole
  * board on every keystroke, most of it unchanged.
  *
- * Changes from outside -- another tab, or Linkkit for a board linked to one
- * of its maps (Linkkit's plan, step 27) -- don't clear the history. A step
+ * Changes from outside -- another tab, or LinkKit for a board linked to one
+ * of its maps (LinkKit's plan, step 27) -- don't clear the history. A step
  * whose slices are still exactly the ones it left is undone by putting its
  * old slices back, as always. Otherwise something came in since, and
  * putting whole slices back would quietly erase it, so the step is undone

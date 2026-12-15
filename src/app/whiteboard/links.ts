@@ -12,7 +12,7 @@ import { onStoredHere, openWhiteboardBoard } from "./history";
 /**
  * Links on a board shown on the gauntlet whiteboard (owner, 2026-10-23), for
  * the whiteboard's own right-click menu, Ctrl+K and link icon, where the
- * board isn't being edited. Inside a board being edited, Boardkit's own menu
+ * board isn't being edited. Inside a board being edited, BoardKit's own menu
  * and Ctrl+K do it (features/board/links.tsx).
  */
 
@@ -25,7 +25,7 @@ export type WhiteboardLinkTarget =
 const asTarget = (t: WhiteboardLinkTarget): LinkTarget =>
   t.kind === "card" ? { kind: "card", cardId: t.cardId as CardId } : t.kind === "list" ? { kind: "list", listId: t.listId as ListId } : t;
 
-/** The board as it is now: Boardkit's store when it holds it, else saved. */
+/** The board as it is now: BoardKit's store when it holds it, else saved. */
 function currentBoard(boardId: BoardId): BoardState | null {
   const state = useBoardStore.getState();
   if (state.boardId === boardId) return state;
@@ -56,7 +56,7 @@ export function whiteboardItemUrl(boardId: string, target: WhiteboardLinkTarget)
 }
 
 /** Sets (`undefined`: removes) `target`'s link on board `boardId`, through
-    Boardkit's store: one undo step there, which the whiteboard's page undo
+    BoardKit's store: one undo step there, which the whiteboard's page undo
     hears (history.ts), saved at once. The whiteboard ends any board's
     editing first: this opens `boardId` in the store. */
 export function setWhiteboardItemUrl(boardId: string, target: WhiteboardLinkTarget, url: string | undefined): void {

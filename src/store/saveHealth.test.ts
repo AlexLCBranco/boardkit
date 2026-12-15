@@ -178,13 +178,13 @@ describe("rev and newer versions", () => {
     const unchanged = localStorage.getItem(key);
     savePersistedBoardNow((JSON.parse(unchanged!) as { board: BoardState }).board, id);
     expect(localStorage.getItem(key)).toBe(unchanged);
-    // Another writer (a tab, Linkkit) moved it on meanwhile.
+    // Another writer (a tab, LinkKit) moved it on meanwhile.
     localStorage.setItem(key, JSON.stringify({ ...stored(), rev: 10 }));
     saveOtherBoardNow(createBoard([]), id);
     expect(stored().rev).toBe(11);
   });
 
-  it("never writes over a board a newer Boardkit saved", () => {
+  it("never writes over a board a newer BoardKit saved", () => {
     fillableStorage();
     const newer = JSON.stringify({ version: 3, rev: 5, board: createBoard([{ title: "New", cards: ["x"] }]) });
     localStorage.setItem(key, newer);

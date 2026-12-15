@@ -41,7 +41,7 @@ const unsaved = new Map<BoardId, BoardState>();
  * Each board as this tab last read or wrote it, with the record's `rev` at
  * that moment: the `base` of the merge in `domain/merge.ts`. A stored
  * `rev` different from this one means another tab (or, on the shared site,
- * Linkkit) saved the board since. `board` is `null` when what was read
+ * LinkKit) saved the board since. `board` is `null` when what was read
  * isn't a clean copy (it was repaired): never skipped as unchanged, and
  * merged as if from an empty board.
  */
@@ -88,10 +88,10 @@ function writeBoard(board: BoardState, boardId: BoardId, track = true): boolean 
     // Every write raises the stored record's `rev` by one. Read from
     // storage, not remembered, so it keeps counting up whoever wrote last.
     const stored = storedRecord(key);
-    // A newer Boardkit (another tab, after a deploy) stored this board
+    // A newer BoardKit (another tab, after a deploy) stored this board
     // since this tab opened it. Never written over: it reports as a failed
     // save, and a reload brings the newer version.
-    if (isNewerVersion(stored)) throw new Error("Saved by a newer Boardkit");
+    if (isNewerVersion(stored)) throw new Error("Saved by a newer BoardKit");
     // The rev check: another tab's save since this tab's last is merged in
     // first, never written over. "Try again" comes through here too.
     written = caughtUp(boardId, board, stored);
@@ -133,7 +133,7 @@ export type CatchUp =
   | { readonly kind: "current" }
   /** Theirs, with this tab's unsaved changes re-applied (`mergeBoards`). */
   | { readonly kind: "merged"; readonly board: BoardState }
-  /** A newer Boardkit saved it: open it again, read-only. */
+  /** A newer BoardKit saved it: open it again, read-only. */
   | { readonly kind: "newer" }
   /** Deleted in another tab. */
   | { readonly kind: "deleted" };
@@ -280,8 +280,8 @@ export interface BoardDamage {
       `missing`: the board list names it but nothing is stored for it at all
       -- most likely its save failed (storage full) and the tab closed
       before it was retried. `newer`: nothing is wrong with it, but a newer
-      Boardkit saved it, so it opens read-only and is held for the session:
-      only a reload (which loads the newer Boardkit) can edit it. */
+      BoardKit saved it, so it opens read-only and is held for the session:
+      only a reload (which loads the newer BoardKit) can edit it. */
   readonly status: "repaired" | "unreadable" | "missing" | "newer";
   /** Entries that could not be read, when `repaired`. */
   readonly lost: number;

@@ -5,7 +5,7 @@ import { useActiveBoardName } from "../../store/selectors";
 import { headingOf, setUrlOf, urlOf } from "./links";
 
 /** The open link field, if any, for the board in context. Drawn once per
-    board view (Boardkit's page, a board being edited on the whiteboard). */
+    board view (BoardKit's page, a board being edited on the whiteboard). */
 export function LinkPromptHost() {
   const target = useLinkPromptStore((s) => s.target);
   const at = useLinkPromptStore((s) => s.at);

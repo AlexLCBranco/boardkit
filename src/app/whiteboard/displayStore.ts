@@ -4,7 +4,7 @@ import { EMPTY_HISTORY } from "../../domain/history";
 import { readBoard } from "../../domain/persistence";
 import type { BoardId, BoardState } from "../../domain/types";
 import type { BoardStore } from "../../store/boardStore";
-import { onLinkkitStored } from "./bridge";
+import { onLinkKitStored } from "./bridge";
 
 /** What a board on the whiteboard shows while nobody edits it. */
 export type DisplayStatus = "ok" | "missing" | "damaged" | "newer";
@@ -20,7 +20,7 @@ const KEY_PREFIX = "boardkit:board:";
  * A read-only board store for a board drawn on the whiteboard but not being
  * edited: the same shape as the app's store, so `ListColumn` and `CardItem`
  * draw it unchanged. Read straight from the saved record, never
- * written. A damaged record is shown as Boardkit would repair it; Boardkit
+ * written. A damaged record is shown as BoardKit would repair it; BoardKit
  * itself repairs it for real when the board is opened for editing.
  */
 export function readDisplayBoard(boardId: BoardId, previous?: StoreApi<BoardStore> | null): DisplayBoard {
@@ -60,17 +60,17 @@ function displayState(boardId: BoardId, board: BoardState): BoardStore {
   } as unknown as BoardStore;
 }
 
-/** Calls `listener` with the board id whenever another tab (or Boardkit on
-    another page, or Linkkit on this one: a linked map) saves a board. */
+/** Calls `listener` with the board id whenever another tab (or BoardKit on
+    another page, or LinkKit on this one: a linked map) saves a board. */
 export function onStoredElsewhere(listener: (boardId: BoardId) => void): () => void {
   const take = (key: string | null) => {
     if (key?.startsWith(KEY_PREFIX)) listener(key.slice(KEY_PREFIX.length) as BoardId);
   };
   const handle = (event: StorageEvent) => take(event.key);
   window.addEventListener("storage", handle);
-  const stopLinkkit = onLinkkitStored(take);
+  const stopLinkKit = onLinkKitStored(take);
   return () => {
     window.removeEventListener("storage", handle);
-    stopLinkkit();
+    stopLinkKit();
   };
 }

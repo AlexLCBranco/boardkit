@@ -3,7 +3,7 @@
  * store (`store/persistBoard.ts`, `store/persistRegistry.ts`) decides when,
  * this file decides what the result is.
  *
- * The problem: two tabs (or, on the shared site, Boardkit and Linkkit) hold
+ * The problem: two tabs (or, on the shared site, BoardKit and LinkKit) hold
  * the same board. Each writes the whole record, so the second write would
  * erase the first's change. Every record carries `rev`, so a tab can tell
  * that someone else stored the board since it last read it. When that
@@ -13,7 +13,7 @@
  *  - `mine`: the board as it is in this tab now,
  *  - `theirs`: the board as the other tab stored it.
  *
- * The rule (decided with the owner, see Linkkit's PROJECT.md, the shared
+ * The rule (decided with the owner, see LinkKit's PROJECT.md, the shared
  * store design): take theirs, and re-apply this tab's own changes (`base` to
  * `mine`) on top, item by item. An item is a card or a list -- its own fields
  * together with where it sits (which list, what position, in the trash or

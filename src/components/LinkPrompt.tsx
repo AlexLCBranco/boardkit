@@ -24,7 +24,7 @@ const EDGE_MARGIN = 8;
 /**
  * The small field a link is typed or pasted into. Enter saves, Escape
  * cancels; a press anywhere outside saves what was typed when it is a
- * link, as every Boardkit field does (owner, 2026-10-21), and otherwise
+ * link, as every BoardKit field does (owner, 2026-10-21), and otherwise
  * just closes. Only http and https links are kept (`checkUrl`); anything
  * else is refused with a short reason under the field, and the field stays
  * open to fix it.

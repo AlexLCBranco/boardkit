@@ -56,7 +56,7 @@ export function BoardCanvas() {
         onContextMenu={linkMenu.onContextMenu}
       >
         <BoardDragContext>
-          {/* A board a newer Boardkit saved can be looked at, not changed: inert
+          {/* A board a newer BoardKit saved can be looked at, not changed: inert
               stops drags and editors starting (scrolling still works). */}
           <div ref={railRef} className={styles.rail} style={{ zoom }} inert={readOnly}>
             <SortableContext items={[...listOrder]} strategy={horizontalListSortingStrategy}>

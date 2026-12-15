@@ -69,7 +69,7 @@ export function BoardSwitcher() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [choosingBackground, setChoosingBackground] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
-  // Looked up as the question opens, so it names the map as Linkkit has it now.
+  // Looked up as the question opens, so it names the map as LinkKit has it now.
   const [linkedMap, setLinkedMap] = useState<LinkedMap | null>(null);
   const [namingNewBoard, setNamingNewBoard] = useState(false);
   const [namingLayoutBoard, setNamingLayoutBoard] = useState(false);
@@ -200,8 +200,8 @@ export function BoardSwitcher() {
             {linkedMap && (
               <AlertDialogDescription>
                 {linkedMap.inTrash
-                  ? `“${linkedMap.name}” is a map in Linkkit’s trash, linked to this board; restored there, it comes back as an ordinary tree.`
-                  : `“${linkedMap.name}” is also a map in Linkkit; Linkkit keeps its copy as an ordinary tree.`}{" "}
+                  ? `“${linkedMap.name}” is a map in LinkKit’s trash, linked to this board; restored there, it comes back as an ordinary tree.`
+                  : `“${linkedMap.name}” is also a map in LinkKit; LinkKit keeps its copy as an ordinary tree.`}{" "}
                 Boxes deleted from that map are in this board’s trash and go with it.
               </AlertDialogDescription>
             )}

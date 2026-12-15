@@ -22,7 +22,7 @@ export const useRecoveryStore = create<RecoveryState>((set) => ({
   setDamage: (damage) => set({ damage }),
 }));
 
-/** Whether `boardId` is open read-only: a newer Boardkit saved it (see
+/** Whether `boardId` is open read-only: a newer BoardKit saved it (see
     `BoardDamage`). Nothing on it can be changed until a reload. */
 export function isReadOnlyBoard(boardId: string): boolean {
   const { damage } = useRecoveryStore.getState();

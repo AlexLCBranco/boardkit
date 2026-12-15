@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { cardLooksCut, listLooksCut } from "./status";
 import type { ItemStatus } from "./types";
 
-// Linkkit's `looksCut` cases (its domain/status.test.ts), on a board's
+// LinkKit's `looksCut` cases (its domain/status.test.ts), on a board's
 // fixed shape: board -> list -> card, one way into each.
 const item = (status?: ItemStatus) => ({ status });
 

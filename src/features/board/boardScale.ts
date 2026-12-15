@@ -2,7 +2,7 @@
  * How much a board is scaled on screen, for code that turns screen
  * distances (pointer moves, measured rects) into the board's own pixels.
  *
- * Always 1 in Boardkit itself. On the gauntlet whiteboard a board sits
+ * Always 1 in BoardKit itself. On the gauntlet whiteboard a board sits
  * inside the whiteboard's zoom and its own scale (CSS transforms), marked
  * `data-boardkit-board` (`app/whiteboard/`): there it is the ratio of the
  * board's drawn width to its own.

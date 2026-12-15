@@ -48,7 +48,7 @@ function EmbedGone({ status }: { readonly status: "missing" | "deleted" }) {
       <p>
         {status === "deleted"
           ? "It was deleted in another tab or frame."
-          : "No Boardkit board in this browser has this frame’s link. It may have been deleted, or made in another browser."}
+          : "No BoardKit board in this browser has this frame’s link. It may have been deleted, or made in another browser."}
       </p>
     </div>
   );

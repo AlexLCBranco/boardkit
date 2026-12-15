@@ -146,7 +146,7 @@ export async function importBackup(file: File): Promise<ImportResult> {
   }
   const result = await addBoardsFromBackup(parsed);
   if (!result) {
-    throw new Error("That file is not a Boardkit backup.");
+    throw new Error("That file is not a BoardKit backup.");
   }
   return result;
 }
@@ -158,7 +158,7 @@ export interface AddedBoards extends ImportResult {
 
 /** `importBackup` for a backup already parsed (a file, or the newest one in
     a folder). Same rule: boards already here are skipped, never replaced.
-    `null` when `parsed` is not a Boardkit backup. */
+    `null` when `parsed` is not a BoardKit backup. */
 export async function addBoardsFromBackup(parsed: unknown): Promise<AddedBoards | null> {
   const entries = deserializeBackup(parsed);
   if (!entries) return null;

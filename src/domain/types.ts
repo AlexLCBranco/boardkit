@@ -94,9 +94,9 @@ export type NumberEmphasis = (typeof NUMBER_EMPHASES)[number];
 export const HIGHLIGHT_STYLES = ["outline", "dashed", "double", "bar", "pulse"] as const;
 export type HighlightStyle = (typeof HIGHLIGHT_STYLES)[number];
 
-/** Keep / maybe / cut: a decision on a list or card, set in Linkkit's
-    decision trees and shared with Boardkit through the board record (see
-    ARCHITECTURE.md, "Shared with Linkkit"). Boardkit keeps it but doesn't
+/** Keep / maybe / cut: a decision on a list or card, set in LinkKit's
+    decision trees and shared with BoardKit through the board record (see
+    ARCHITECTURE.md, "Shared with LinkKit"). BoardKit keeps it but doesn't
     show it yet. Absent means no decision. */
 export const ITEM_STATUSES = ["keep", "maybe", "cut"] as const;
 export type ItemStatus = (typeof ITEM_STATUSES)[number];
@@ -249,8 +249,8 @@ export interface BoardState {
   /** A web link the board itself holds, as a card's (`Card.url`). Absent
       means none. Undone and merged like the background. */
   readonly url?: string;
-  /** Fields of the saved board this build doesn't know (a newer Boardkit's,
-      or Linkkit's, on the shared site), kept whole so a save by this build
+  /** Fields of the saved board this build doesn't know (a newer BoardKit's,
+      or LinkKit's, on the shared site), kept whole so a save by this build
       never drops them. Never read or changed here; written back at the top
       level of the saved board, where they came from. Absent: none. */
   readonly extras?: Readonly<Record<string, unknown>>;

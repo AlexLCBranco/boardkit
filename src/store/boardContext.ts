@@ -4,7 +4,7 @@ import { useStore, type StoreApi } from "zustand";
 import { useBoardStore, type BoardStore } from "./boardStore";
 
 /**
- * Which board store the board UI reads. Boardkit itself never provides one,
+ * Which board store the board UI reads. BoardKit itself never provides one,
  * so every component reads the app's own store (`useBoardStore`). The
  * gauntlet whiteboard shows several boards at once: each is drawn by these
  * same components under its own provider (a read-only store for a board

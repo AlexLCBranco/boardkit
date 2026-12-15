@@ -8,7 +8,7 @@ import styles from "./StartFreshNotice.module.css";
 
 /**
  * Shown while the only board is the one a first-ever run created -- which is
- * what Boardkit looks like at a new address, since each address keeps its own
+ * what BoardKit looks like at a new address, since each address keeps its own
  * storage. Offers bringing every board back from a backup. "Not now" hides it
  * for good; so does having any second board.
  */
@@ -44,7 +44,7 @@ export function StartFreshNotice() {
       <div className={styles.text}>
         <p className={styles.title}>No boards here yet</p>
         <p className={styles.body}>
-          Boardkit keeps boards in the browser, separately for each web address, so this one starts empty. Bring
+          BoardKit keeps boards in the browser, separately for each web address, so this one starts empty. Bring
           your boards back from a backup: every board in it is restored, pictures included. Nothing here is
           replaced.
         </p>

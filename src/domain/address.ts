@@ -1,5 +1,5 @@
 /**
- * Where Boardkit lives. Its home is `/boardkit` on the shared gauntlet site;
+ * Where BoardKit lives. Its home is `/boardkit` on the shared gauntlet site;
  * the app's own Vercel address (and any other) is an old one, where the app
  * shows a "moved" notice instead of running. Pure, so it is unit-tested
  * without a browser: callers pass in `window.location`'s parts.

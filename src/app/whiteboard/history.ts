@@ -6,11 +6,11 @@ import { flushPersist, onBoardStored } from "../../store/persistBoard";
 /**
  * Undo and redo of board edits for the gauntlet whiteboard, which keeps one
  * undo for the whole page (its own order of which history acted: its
- * drawing's or a board's). Boardkit's history stays Boardkit's; this only
+ * drawing's or a board's). BoardKit's history stays BoardKit's; this only
  * lets the whiteboard (1) hear of each new undoable board step, and
  * (2) undo or redo a given board's latest step, open or not.
  *
- * Only the board being edited lives in Boardkit's store, and opening another
+ * Only the board being edited lives in BoardKit's store, and opening another
  * one starts it with no history. Here each board's history is kept while
  * another is open, and given back when it is opened again (histories
  * survive changes from elsewhere: domain/history.ts).
@@ -24,7 +24,7 @@ type StepListener = (event: { readonly boardId: BoardId; readonly kind: "step" |
 const listeners = new Set<StepListener>();
 
 /** Tells `listener` of every board history change not made through
-    `undoBoard`/`redoBoard`: a new step ("step"), or Boardkit undoing or
+    `undoBoard`/`redoBoard`: a new step ("step"), or BoardKit undoing or
     redoing by itself (an "Undo" in a toast, say). Returns a stop function. */
 export function onBoardHistory(listener: StepListener): () => void {
   listeners.add(listener);
@@ -83,7 +83,7 @@ function step(boardId: BoardId, kind: "undo" | "redo"): boolean {
   return useBoardStore.getState().history !== before;
 }
 
-/** Undoes `boardId`'s latest step; false when it had none (or Boardkit
+/** Undoes `boardId`'s latest step; false when it had none (or BoardKit
     refused it: changed elsewhere since, see domain/history.ts). */
 export const undoBoard = (boardId: string) => step(boardId as BoardId, "undo");
 /** Redoes `boardId`'s latest undone step; false when there is none. */

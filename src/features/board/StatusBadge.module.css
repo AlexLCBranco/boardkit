@@ -1,5 +1,5 @@
-/* Linkkit's status badge, sitting inline at the start of the title line
-   rather than straddling the corner as in Linkkit: a list's scroller clips
+/* LinkKit's status badge, sitting inline at the start of the title line
+   rather than straddling the corner as in LinkKit: a list's scroller clips
    anything that sticks out of a card. */
 .badge {
   display: inline-grid;

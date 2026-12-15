@@ -10,7 +10,7 @@ import { openWhiteboardBoard } from "./history";
 
 /**
  * Card moves made on the gauntlet whiteboard, where a card is an object
- * picked and dragged by the whiteboard itself (not by Boardkit's own drag):
+ * picked and dragged by the whiteboard itself (not by BoardKit's own drag):
  * within a board, and from one board to another. Each board changed gets
  * one undo step in its own history (the whiteboard undoes them together),
  * and is stored at once, so whatever shows it reads it again.
@@ -75,7 +75,7 @@ export function whiteboardListRoom(boardId: string, listId: string): number {
 }
 
 /** The cards among `data` (cards kept by the whiteboard, or read from one
-    of its files: not trusted) that Boardkit can read, each repaired as a
+    of its files: not trusted) that BoardKit can read, each repaired as a
     saved board's cards are on load. */
 export function readWhiteboardCards(data: readonly unknown[]): Card[] {
   const listId = "free" as ListId;
@@ -155,7 +155,7 @@ export function copyWhiteboardCards(copy: { readonly boardId: string; readonly c
 
 /**
  * Deletes cards on the whiteboard: they go to their board's trash, as a
- * card deleted in Boardkit does (gauntlet GT-6 step 3). One undo step on the
+ * card deleted in BoardKit does (gauntlet GT-6 step 3). One undo step on the
  * board. Returns the ids deleted, or `null` when nothing was (none of them
  * is in a list, the board can't be opened).
  */

@@ -1,6 +1,6 @@
-# Boardkit — project summary
+# BoardKit — project summary
 
-_Last updated: 2026-12-08, v0.0.118_
+_Last updated: 2026-12-15, v0.0.119_
 
 ## What it is
 
@@ -28,6 +28,8 @@ normalised state.
 
 ## What works now
 
+- The app writes its name "BoardKit" (and "LinkKit"), capital K, in the
+  tab and every message (v0.0.119, BD-9)
 - The orange dot beside the board's name means "your backup needs you".
   Point at it and it says why (no backup yet, none for a week, or
   automatic backup has stopped); click it and it does the fix: saves a

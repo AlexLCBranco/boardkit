@@ -33,7 +33,7 @@ describe("isPreviewAddress", () => {
     }
   });
 
-  it("is not home, Boardkit's own address, or a look-alike", () => {
+  it("is not home, BoardKit's own address, or a look-alike", () => {
     for (const host of [
       "gauntlet-home.vercel.app",
       "boardkit-git-main-alexlcbrancos-projects.vercel.app",

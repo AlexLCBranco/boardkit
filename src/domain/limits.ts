@@ -1,5 +1,5 @@
 /**
- * Product limits. Boardkit is many boards of short lists, not a few huge
+ * Product limits. BoardKit is many boards of short lists, not a few huge
  * ones, so a list has a hard ceiling on how many cards it can hold.
  *
  * The rule lives here, in `domain/`, rather than in a component, because
