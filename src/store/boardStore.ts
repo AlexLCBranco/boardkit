@@ -13,6 +13,7 @@ import { newList } from "../domain/newList";
 import { insertAt, moveBetweenLists, moveList, moveWithinList, placeCards } from "../domain/ordering";
 import { boardContent, type BackupBoard } from "../domain/persistence";
 import { createEmptyBoard, createSeedBoard } from "../domain/seed";
+import { withTitle, type TextFmt } from "../domain/styledText";
 import { moveTitleTextToThots, type ThotsSlot } from "../domain/thots";
 import {
   emptyListTrash as emptyListTrashState,
@@ -100,8 +101,10 @@ export interface BoardActions {
   /** Inserts a card at `index` in a list (0 = top) and returns its id, or
       `null` when the list is full. */
   addCardAt: (listId: ListId, index: number, title: string) => CardId | null;
-  renameList: (listId: ListId, title: string) => void;
-  renameCard: (cardId: CardId, title: string) => void;
+  /** `fmt`: the title's styled words (domain/styledText.ts); absent for a
+      plain title. Title and styles change in one undo step. */
+  renameList: (listId: ListId, title: string, fmt?: TextFmt) => void;
+  renameCard: (cardId: CardId, title: string, fmt?: TextFmt) => void;
   deleteList: (listId: ListId) => void;
   duplicateList: (listId: ListId) => void;
   deleteCard: (listId: ListId, cardId: CardId) => void;
@@ -206,6 +209,7 @@ export interface BoardActions {
     start: number,
     end: number,
     slot: ThotsSlot,
+    fmt?: TextFmt,
   ) => void;
   undo: () => void;
   redo: () => void;
@@ -469,17 +473,17 @@ export const useBoardStore = create<BoardStore>()(readOnlyGuard((set, get) => ({
     return id;
   },
 
-  renameList: (listId, title) =>
+  renameList: (listId, title, fmt) =>
     set((state) =>
       withHistory(state, {
-        lists: { ...state.lists, [listId]: { ...state.lists[listId], title } },
+        lists: { ...state.lists, [listId]: withTitle(state.lists[listId], title, fmt) },
       }),
     ),
 
-  renameCard: (cardId, title) =>
+  renameCard: (cardId, title, fmt) =>
     set((state) =>
       withHistory(state, {
-        cards: { ...state.cards, [cardId]: { ...state.cards[cardId], title } },
+        cards: { ...state.cards, [cardId]: withTitle(state.cards[cardId], title, fmt) },
       }),
     ),
 
@@ -840,10 +844,10 @@ export const useBoardStore = create<BoardStore>()(readOnlyGuard((set, get) => ({
       }),
     ),
 
-  moveTitleTextToThots: (cardId, title, start, end, slot) =>
+  moveTitleTextToThots: (cardId, title, start, end, slot, fmt) =>
     set((state) => {
       const card = state.cards[cardId];
-      const moved = moveTitleTextToThots(card, title, start, end, slot);
+      const moved = moveTitleTextToThots(card, title, start, end, slot, fmt);
       if (moved === card) return {};
       return withHistory(state, { cards: { ...state.cards, [cardId]: moved } });
     }),

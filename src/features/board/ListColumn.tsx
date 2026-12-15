@@ -494,7 +494,9 @@ function ListColumnImpl({ listId }: ListColumnProps) {
         <h2 className={styles.title}>
           <InlineEditable
             value={list.title}
-            onCommit={(title) => renameList(listId, title)}
+            fmt={list.titleFmt}
+            styled
+            onCommit={(title, fmt) => renameList(listId, title, fmt)}
             ariaLabel="List title"
             allowEmpty
             linkify

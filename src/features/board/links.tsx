@@ -69,7 +69,7 @@ export function useBoardLinkMenu(): {
   const name = useActiveBoardName();
   const onContextMenu = (event: React.MouseEvent) => {
     const el = event.target as HTMLElement;
-    if (el.closest("[data-list-id], [data-card-id], textarea, input, [role='menu'], [data-link-prompt]")) return;
+    if (el.closest("[data-list-id], [data-card-id], textarea, input, [contenteditable='true'], [role='menu'], [data-link-prompt]")) return;
     event.preventDefault();
     setAt({ x: event.clientX, y: event.clientY });
   };

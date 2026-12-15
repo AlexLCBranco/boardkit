@@ -1,15 +1,30 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { linkLabel, splitLinks } from "../domain/links";
+import { linkLabel, splitLinks, type TextSegment } from "../domain/links";
+import {
+  applyStyle,
+  fromSegs,
+  sameSegs,
+  segsFor,
+  segText,
+  styleOfRange,
+  trimSegs,
+  type Seg,
+  type StyleChange,
+  type TextFmt,
+} from "../domain/styledText";
 
 import { SelectionMenu } from "./SelectionMenu";
+import { StyleBar } from "./StyleBar";
+import { readSegsFromDom, renderSegs, selectionOffsets, selectOffsets, STYLED_CLASS, styleAttributes } from "./styledTextDom";
 import { useClickAway } from "./useClickAway";
 
 import styles from "./InlineEditable.module.css";
 
 interface InlineEditableProps {
   readonly value: string;
-  readonly onCommit: (value: string) => void;
+  /** `fmt` is the new styled version, only in a `styled` field (absent: plain). */
+  readonly onCommit: (value: string, fmt?: Seg[]) => void;
   readonly ariaLabel: string;
   readonly className?: string;
   /** Also switches Enter from "commit" to an ordinary newline, and enables
@@ -31,12 +46,18 @@ interface InlineEditableProps {
       whatever it changes itself -- that is what lets a move out of a title
       be a single undo step instead of "save title, then move". */
   readonly selectionActions?: readonly SelectionAction[];
+  /** Words of the text can be styled (BD-10): edited in a box where
+      selecting words shows the style bar, and shown with their styles.
+      `fmt` is the value's styled version (domain/styledText.ts). */
+  readonly styled?: boolean;
+  readonly fmt?: TextFmt;
 }
 
 export interface SelectionAction {
   readonly label: string;
   readonly hint?: string;
-  readonly onPick: (draft: string, start: number, end: number) => void;
+  /** `segs`: the draft's styled version, in a `styled` field. */
+  readonly onPick: (draft: string, start: number, end: number, segs?: readonly Seg[]) => void;
 }
 
 /** How much of the selection the menu's heading quotes. */
@@ -65,6 +86,11 @@ const HEADING_QUOTE_LENGTH = 32;
  * title wraps onto multiple lines once it is long enough -- the editable
  * field needs to wrap the same way the static text does, and only a textarea
  * grows in height to match.
+ *
+ * A `styled` field (card and list titles, BD-10) is edited in an editable
+ * box instead, because only that can show some words in a colour or bold
+ * while typing. Its draft is kept as segments (domain/styledText.ts), read
+ * back from the box on every change; selecting words shows `StyleBar`.
  */
 export function InlineEditable({
   value,
@@ -76,10 +102,16 @@ export function InlineEditable({
   placeholder,
   linkify = false,
   selectionActions,
+  styled = false,
+  fmt,
 }: InlineEditableProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(value);
+  // A styled field's draft with its styles; `draft` is its plain text.
+  const [segs, setSegs] = useState<Seg[]>([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  // A styled field's editable box (see the file comment).
+  const editorRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLSpanElement>(null);
   // Set once an edit has ended, so the blur that follows a click away (the
   // same press) does not commit it a second time.
@@ -92,6 +124,9 @@ export function InlineEditable({
   // re-renders, and that blur must not end the edit.
   const [menu, setMenu] = useState<{ x: number; y: number; start: number; end: number } | null>(null);
   const menuOpenRef = useRef(false);
+  // The style bar over selected words in a styled field, while there are some.
+  const [bar, setBar] = useState<StyleBarAt | null>(null);
+  const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isEditing) return;
@@ -107,6 +142,18 @@ export function InlineEditable({
 
   useEffect(() => {
     if (!isEditing) return;
+    if (styled) {
+      const el = editorRef.current;
+      if (!el) return;
+      // Drawn once as the edit starts; from then on the box is the
+      // browser's, read back on every change (never redrawn while typing,
+      // so the caret stays where it is).
+      renderSegs(el, segsFor(value, fmt));
+      el.focus();
+      const length = segsFor(value, fmt).map(segText).join("").length;
+      selectOffsets(el, multiline ? length : 0, length);
+      return;
+    }
     const el = textareaRef.current;
     if (!el) return;
     el.focus();
@@ -123,7 +170,8 @@ export function InlineEditable({
     } else {
       el.select();
     }
-  }, [isEditing, multiline]);
+    // Only when an edit starts: `value` and `fmt` are what it starts from.
+  }, [isEditing, multiline, styled]);
 
   // A reload or tab close does not blur the field, so without this a draft
   // still open in the textarea never reaches `onCommit` and is lost. When
@@ -132,16 +180,13 @@ export function InlineEditable({
   // `window` runs this before the store's own pagehide/visibilitychange
   // listeners, which flush pending saves -- so the commit is in the store
   // by the time they write it out.
-  const latest = useRef({ draft, value, onCommit, multiline, allowEmpty });
-  latest.current = { draft, value, onCommit, multiline, allowEmpty };
+  const latest = useRef({ draft, segs, value, fmt, onCommit, multiline, allowEmpty, styled });
+  latest.current = { draft, segs, value, fmt, onCommit, multiline, allowEmpty, styled };
   useEffect(() => {
     if (!isEditing) return;
     const save = () => {
-      const { draft, value, onCommit, multiline, allowEmpty } = latest.current;
-      const trimmed = draft.trim();
-      if (trimmed === value) return;
-      if (!multiline && !allowEmpty && !trimmed) return;
-      onCommit(trimmed);
+      const change = pendingChange(latest.current);
+      if (change) latest.current.onCommit(change.text, change.fmt);
     };
     const onVisibility = () => {
       if (document.visibilityState === "hidden") save();
@@ -154,9 +199,42 @@ export function InlineEditable({
     };
   }, [isEditing]);
 
+  // A styled field: the style bar follows the selection, shown while words
+  // in the box are selected. The browser's own formatting (Ctrl+B from its
+  // menus, say) is turned away: styles only come from here, so they always
+  // read back as the board's colours and switches.
+  useEffect(() => {
+    if (!styled || !isEditing) return;
+    const el = editorRef.current;
+    if (!el) return;
+    const update = () => {
+      const selection = document.getSelection();
+      const offsets = selectionOffsets(el);
+      if (!selection || selection.rangeCount === 0 || document.activeElement !== el || !offsets || offsets.start === offsets.end) {
+        setBar(null);
+        return;
+      }
+      const box = selection.getRangeAt(0).getBoundingClientRect();
+      setBar({ at: { left: box.left, top: box.top, bottom: box.bottom }, ...offsets });
+    };
+    const noBrowserFormatting = (event: InputEvent) => {
+      if (event.inputType.startsWith("format")) event.preventDefault();
+    };
+    document.addEventListener("selectionchange", update);
+    window.addEventListener("scroll", update, true);
+    el.addEventListener("beforeinput", noBrowserFormatting);
+    return () => {
+      document.removeEventListener("selectionchange", update);
+      window.removeEventListener("scroll", update, true);
+      el.removeEventListener("beforeinput", noBrowserFormatting);
+      setBar(null);
+    };
+  }, [styled, isEditing]);
+
   function startEditing() {
     endedRef.current = false;
     setDraft(value);
+    setSegs(segsFor(value, fmt));
     setIsEditing(true);
   }
 
@@ -164,10 +242,28 @@ export function InlineEditable({
     if (endedRef.current) return;
     endedRef.current = true;
     setIsEditing(false);
-    const trimmed = draft.trim();
-    if (trimmed === value) return;
-    if (!multiline && !allowEmpty && !trimmed) return;
-    onCommit(trimmed);
+    const change = pendingChange({ draft, segs, value, fmt, multiline, allowEmpty, styled });
+    if (change) onCommit(change.text, change.fmt);
+  }
+
+  /** A styled field's box read back into the draft. */
+  function readEditor() {
+    const el = editorRef.current;
+    if (!el) return;
+    const next = readSegsFromDom(el);
+    setSegs(next);
+    setDraft(next.map(segText).join(""));
+  }
+
+  /** One change from the style bar or a shortcut, to the selected words. */
+  function applyChange(change: StyleChange) {
+    const el = editorRef.current;
+    const offsets = el ? selectionOffsets(el) : null;
+    if (!el || !offsets || offsets.start === offsets.end) return;
+    const next = applyStyle(segs, offsets.start, offsets.end, change);
+    renderSegs(el, next);
+    selectOffsets(el, offsets.start, offsets.end);
+    setSegs(next);
   }
 
   function closeMenu() {
@@ -175,15 +271,18 @@ export function InlineEditable({
     setMenu(null);
   }
 
-  function openMenu(event: React.MouseEvent<HTMLTextAreaElement>) {
+  function openMenu(event: React.MouseEvent<HTMLElement>) {
     if (!selectionActions?.length) return;
-    const { selectionStart: start, selectionEnd: end } = event.currentTarget;
+    const offsets =
+      event.currentTarget instanceof HTMLTextAreaElement
+        ? { start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }
+        : selectionOffsets(event.currentTarget);
     // No selection: leave the right-click to the card (it toggles thots).
-    if (!draft.slice(start, end).trim()) return;
+    if (!offsets || !draft.slice(offsets.start, offsets.end).trim()) return;
     event.preventDefault();
     event.stopPropagation();
     menuOpenRef.current = true;
-    setMenu({ x: event.clientX, y: event.clientY, start, end });
+    setMenu({ x: event.clientX, y: event.clientY, ...offsets });
   }
 
   // Escape (or the board scrolling) goes back to editing with the same text
@@ -192,11 +291,12 @@ export function InlineEditable({
   function dismissMenu(target: EventTarget | null) {
     if (!menu) return;
     closeMenu();
-    const el = textareaRef.current;
-    if (target === el) return;
+    const el = styled ? editorRef.current : textareaRef.current;
+    if (target === el || (el && target instanceof Node && el.contains(target))) return;
     if (target === null) {
       el?.focus();
-      el?.setSelectionRange(menu.start, menu.end);
+      if (el instanceof HTMLTextAreaElement) el.setSelectionRange(menu.start, menu.end);
+      else if (el) selectOffsets(el, menu.start, menu.end);
       return;
     }
     commit();
@@ -210,16 +310,93 @@ export function InlineEditable({
 
   // A press anywhere outside the field keeps what was typed, as Enter does
   // (owner, 2026-10-21), even where that press never blurs the field. Not
-  // while the selection menu is open: a press there is the menu's.
-  useClickAway(fieldRef, isEditing, () => {
-    if (!menuOpenRef.current) commit();
-  });
+  // while the selection menu is open: a press there is the menu's. A press
+  // on the style bar is the field's own.
+  useClickAway(
+    fieldRef,
+    isEditing,
+    () => {
+      if (!menuOpenRef.current) commit();
+    },
+    barRef,
+  );
+
+  /** Keys while editing, the same for the textarea and the styled box. */
+  function handleKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+    // The card article this sits inside spreads dnd-kit's drag
+    // listeners across itself, and dnd-kit's KeyboardSensor treats
+    // Space as a drag-activation key. Left alone, every space bubbles
+    // up from here and gets hijacked into starting a keyboard drag
+    // instead of typing -- stopping propagation keeps all keys local
+    // to the field being edited.
+    event.stopPropagation();
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      returnFocusRef.current = event.currentTarget.closest<HTMLElement>("[tabindex]");
+      commit();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      returnFocusRef.current = event.currentTarget.closest<HTMLElement>("[tabindex]");
+      cancel();
+    } else if (styled && event.key === "Enter") {
+      // Shift+Enter: a line break, as in the textarea (not a new block).
+      event.preventDefault();
+      document.execCommand("insertLineBreak");
+    } else if (styled && (event.ctrlKey || event.metaKey) && !event.altKey && STYLE_KEYS[event.key.toLowerCase()]) {
+      // Ctrl+B / I / U turn bold, italic or underline on or off for the
+      // selected words, as the bar's buttons do.
+      event.preventDefault();
+      const flag = STYLE_KEYS[event.key.toLowerCase()];
+      const el = editorRef.current;
+      const offsets = el ? selectionOffsets(el) : null;
+      if (offsets && offsets.start < offsets.end) {
+        applyChange({ kind: "flag", flag, on: !styleOfRange(segs, offsets.start, offsets.end)[flag] });
+      }
+    }
+  }
 
   if (!isEditing) {
     const isPlaceholder = !value && Boolean(placeholder);
-    const segments = linkify ? splitLinks(value) : [];
+    // The text in pieces: each one plain or a link, with its style when the
+    // field is styled. A field with neither shows its text as one piece.
+    const pieces = (styled ? segsFor(value, fmt) : [value]).flatMap((seg) => {
+      const style = typeof seg === "string" ? undefined : seg[1];
+      const parts: readonly TextSegment[] = linkify ? splitLinks(segText(seg)) : [{ type: "text", text: segText(seg) }];
+      return parts.map((part) => ({ part, style }));
+    });
+    const content: ReactNode[] = pieces.map(({ part, style }, index) => {
+      const node =
+        part.type === "text" ? (
+          part.text
+        ) : (
+          <a
+            key={index}
+            className={styles.link}
+            href={part.href}
+            title={part.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            draggable={false}
+            // The gauntlet whiteboard opens it from a board only shown
+            // (that board ignores the pointer).
+            data-link-open=""
+            // A click on a link opens it; it must not also reach the
+            // field's onClick and switch to editing.
+            onClick={(event) => event.stopPropagation()}
+          >
+            {linkLabel(part.text)}
+          </a>
+        );
+      return style ? (
+        <span key={index} className={STYLED_CLASS} {...styleAttributes(style)}>
+          {node}
+        </span>
+      ) : (
+        node
+      );
+    });
 
-    if (segments.some((segment) => segment.type === "link")) {
+    if (pieces.some(({ part }) => part.type === "link")) {
       // An <a> cannot live inside a <button>, so a value that contains links
       // gets a div standing in for the button. Only these get the div: text
       // without links keeps the plain button below, exactly as before.
@@ -245,29 +422,7 @@ export function InlineEditable({
           }}
           aria-label={ariaLabel}
         >
-          {segments.map((segment, index) =>
-            segment.type === "text" ? (
-              segment.text
-            ) : (
-              <a
-                key={index}
-                className={styles.link}
-                href={segment.href}
-                title={segment.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                draggable={false}
-                // The gauntlet whiteboard opens it from a board only shown
-                // (that board ignores the pointer).
-                data-link-open=""
-                // A click on a link opens it; it must not also reach the
-                // field's onClick and switch to editing.
-                onClick={(event) => event.stopPropagation()}
-              >
-                {linkLabel(segment.text)}
-              </a>
-            ),
-          )}
+          {content}
         </div>
       );
     }
@@ -286,8 +441,65 @@ export function InlineEditable({
         onClick={startEditing}
         aria-label={ariaLabel}
       >
-        {value || placeholder}
+        {value ? content : placeholder}
       </button>
+    );
+  }
+
+  const selectionMenu = menu && selectionActions && (
+    <SelectionMenu
+      x={menu.x}
+      y={menu.y}
+      heading={quote(draft.slice(menu.start, menu.end))}
+      items={selectionActions.map((action) => ({
+        label: action.label,
+        hint: action.hint,
+        onPick: () => {
+          closeMenu();
+          endedRef.current = true;
+          setIsEditing(false);
+          action.onPick(draft, menu.start, menu.end, styled ? segs : undefined);
+        },
+      }))}
+      onDismiss={dismissMenu}
+    />
+  );
+
+  if (styled) {
+    // An editable box rather than a textarea: a textarea can only show its
+    // text in one style. It holds no React children, so React never
+    // redraws what the browser is editing.
+    return (
+      <span ref={fieldRef} className={[styles.styledField, className].filter(Boolean).join(" ")}>
+        <div
+          ref={editorRef}
+          className={styles.editor}
+          contentEditable
+          suppressContentEditableWarning
+          role="textbox"
+          aria-multiline={multiline}
+          aria-label={ariaLabel}
+          data-styled-field=""
+          onInput={readEditor}
+          onBlur={() => {
+            if (!menuOpenRef.current) commit();
+          }}
+          onContextMenu={openMenu}
+          // As the textarea's below: a press in the field must not start a drag.
+          onPointerDown={(event) => event.stopPropagation()}
+          onKeyDown={handleKeyDown}
+          // A paste comes in as plain text: styles only come from the bar.
+          onPaste={(event) => {
+            event.preventDefault();
+            document.execCommand("insertText", false, event.clipboardData.getData("text/plain"));
+          }}
+          onDrop={(event) => event.preventDefault()}
+        />
+        {bar && (
+          <StyleBar at={bar.at} active={styleOfRange(segs, bar.start, bar.end)} onChange={applyChange} barRef={barRef} />
+        )}
+        {selectionMenu}
+      </span>
     );
   }
 
@@ -308,52 +520,47 @@ export function InlineEditable({
           if (!menuOpenRef.current) commit();
         }}
         onContextMenu={openMenu}
-        // The pointer equivalent of the keydown guard below: a press inside
+        // The pointer equivalent of the keydown guard: a press inside
         // the field -- placing the caret, drag-selecting text -- must not
         // reach the card's or list header's drag listeners, or moving the
         // pointer a few pixels picks the whole card up. While editing, the
         // field is locked in place; outside it, dragging works as normal.
         onPointerDown={(event) => event.stopPropagation()}
-        onKeyDown={(event) => {
-          // The card article this sits inside spreads dnd-kit's drag
-          // listeners across itself, and dnd-kit's KeyboardSensor treats
-          // Space as a drag-activation key. Left alone, every space bubbles
-          // up from here and gets hijacked into starting a keyboard drag
-          // instead of typing -- stopping propagation keeps all keys local
-          // to the field being edited.
-          event.stopPropagation();
-          if (event.key === "Enter" && !event.shiftKey) {
-            event.preventDefault();
-            returnFocusRef.current = event.currentTarget.closest<HTMLElement>("[tabindex]");
-            commit();
-          } else if (event.key === "Escape") {
-            event.preventDefault();
-            returnFocusRef.current = event.currentTarget.closest<HTMLElement>("[tabindex]");
-            cancel();
-          }
-        }}
+        onKeyDown={handleKeyDown}
         aria-label={ariaLabel}
       />
-      {menu && selectionActions && (
-        <SelectionMenu
-          x={menu.x}
-          y={menu.y}
-          heading={quote(draft.slice(menu.start, menu.end))}
-          items={selectionActions.map((action) => ({
-            label: action.label,
-            hint: action.hint,
-            onPick: () => {
-              closeMenu();
-              endedRef.current = true;
-              setIsEditing(false);
-              action.onPick(draft, menu.start, menu.end);
-            },
-          }))}
-          onDismiss={dismissMenu}
-        />
-      )}
+      {selectionMenu}
     </span>
   );
+}
+
+interface StyleBarAt {
+  readonly at: { readonly left: number; readonly top: number; readonly bottom: number };
+  readonly start: number;
+  readonly end: number;
+}
+
+/** Ctrl / Cmd + these keys turn a switch on or off in a styled field. */
+const STYLE_KEYS: Readonly<Record<string, "b" | "i" | "u">> = { b: "b", i: "i", u: "u" };
+
+/** What an edit would save: the trimmed text (and, in a styled field, its
+    styles), or `null` when nothing changed or the text may not be empty. */
+function pendingChange(edit: {
+  readonly draft: string;
+  readonly segs: readonly Seg[];
+  readonly value: string;
+  readonly fmt?: TextFmt;
+  readonly multiline: boolean;
+  readonly allowEmpty: boolean;
+  readonly styled: boolean;
+}): { text: string; fmt?: Seg[] } | null {
+  const change = edit.styled ? fromSegs(trimSegs(edit.segs)) : { text: edit.draft.trim() };
+  const unchanged =
+    change.text === edit.value &&
+    (!edit.styled || sameSegs(change.text ? (change.fmt ?? [change.text]) : [], segsFor(edit.value, edit.fmt)));
+  if (unchanged) return null;
+  if (!edit.multiline && !edit.allowEmpty && !change.text) return null;
+  return change;
 }
 
 /** The selection as the menu's heading shows it: quoted, on one line, cut short. */

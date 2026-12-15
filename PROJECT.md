@@ -1,6 +1,6 @@
 # BoardKit — project summary
 
-_Last updated: 2026-12-15, v0.0.119_
+_Last updated: 2026-12-15, v0.0.120_
 
 ## What it is
 
@@ -28,6 +28,12 @@ normalised state.
 
 ## What works now
 
+- Select a few words while typing a card or list title: a small bar over
+  them makes just those words one of the board's colours, bold, italic,
+  underlined, struck through or highlighted (Ctrl+B / I / U work too).
+  Saved with the board, kept by copy and paste, one undo step; search
+  still reads the plain words, and old boards open unchanged (v0.0.120,
+  BD-10)
 - The app writes its name "BoardKit" (and "LinkKit"), capital K, in the
   tab and every message (v0.0.119, BD-9)
 - The orange dot beside the board's name means "your backup needs you".

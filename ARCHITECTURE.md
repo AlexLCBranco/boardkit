@@ -1515,3 +1515,28 @@ depends on it.
   with the shared CSS tooltip. The board menu's open state is held in
   `BoardSwitcher` so the dot can open it for the one case whose answer is
   a line of text there (a board held back from backups).
+
+## Styled words in titles (2026-12-15, v0.0.120, BD-10)
+
+A card's or list's title can have some words in a board colour, bold, italic,
+underlined, struck through or highlighted.
+
+- **Stored beside the title, not in it.** `title` stays plain text; `titleFmt`
+  holds the same text cut into segments (`"plain"` or `["text", { c, b, i, u, s, h }]`,
+  CalendarKit CK-56's format, colours from `PALETTE_COLORS`). It counts only while
+  its segments join to exactly `title` (`segsFor`), so search, sorting, history
+  labels and LinkKit keep reading plain words, and a writer that doesn't know
+  `titleFmt` and changes the title makes it plain instead of styling the wrong
+  words. `withTitle` is the one way to set a title: it drops a stale `titleFmt`.
+  Rules in `domain/styledText.ts`; repair drops a malformed one.
+- **Edited in an editable box.** A textarea can show only one style, so a
+  `styled` `InlineEditable` edits in a `contentEditable` div with no React
+  children: drawn once from the segments as the edit starts
+  (`components/styledTextDom.ts` `renderSegs`), then left to the browser and
+  read back on every input (`readSegsFromDom`), so the caret never jumps.
+  Styles come only from `StyleBar` (shown over a selection) and Ctrl+B / I / U,
+  applied to the segments and redrawn with the selection put back; the
+  browser's own formatting and rich paste are turned away. Spans carry the
+  style as data attributes drawn by `StyledText.module.css`, the same markup
+  in the box and in the title shown, so the two always match.
+- Thots fields and the board name stay plain textareas.

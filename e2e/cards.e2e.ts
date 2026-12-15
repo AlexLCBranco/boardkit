@@ -59,7 +59,7 @@ test.describe('BD-3: a card title uses the whole card width', () => {
     const card = await addCard(listAt(page, 0), TITLE)
 
     await card.getByRole('button', { name: 'Card title' }).click()
-    await expect(card.locator('textarea')).toBeFocused()
+    await expect(card.locator('[data-styled-field]')).toBeFocused()
     await card.hover()
     await expect.poll(() => opacityOf(card.locator('[data-card-actions]'))).toBe(0)
   })

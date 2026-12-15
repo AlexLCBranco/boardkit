@@ -1,0 +1,83 @@
+/* The bar over selected words in a title being edited (StyleBar.tsx, BD-10).
+   Placed by the component in viewport pixels; hidden until placed. */
+.bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-popover);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-lifted);
+  font-size: var(--font-size-sm);
+  visibility: hidden;
+  animation: style-bar-in var(--duration-fast) var(--ease-out);
+}
+
+@keyframes style-bar-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.swatch:hover,
+.swatch:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.swatch[aria-pressed="true"] {
+  border-color: var(--surface-raised);
+  outline: 2px solid var(--text-primary);
+}
+
+.separator {
+  width: 1px;
+  height: 18px;
+  margin: 0 var(--space-1);
+  background: var(--border-subtle);
+}
+
+.button {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 var(--space-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.button:hover,
+.button:focus-visible {
+  background: var(--surface-hover);
+  outline: none;
+}
+
+.button[aria-pressed="true"] {
+  border-color: var(--focus-ring);
+  background: var(--surface-hover);
+}
+
+.button[data-flag="b"] { font-weight: bolder; }
+.button[data-flag="i"] { font-style: italic; }
+.button[data-flag="u"] { text-decoration: underline; }
+.button[data-flag="s"] { text-decoration: line-through; }
+.button[data-flag="h"] { background: var(--text-highlight-bg); }

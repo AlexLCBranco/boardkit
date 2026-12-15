@@ -138,6 +138,11 @@
   --check-red: var(--palette-red);
   --check-ink: var(--ink-light);
 
+  /* Styled words in a title (BD-10, components/StyledText.module.css): the
+     marker colour behind highlighted ones, the palette's yellow see-through
+     so the words stay readable on every card colour in both themes. */
+  --text-highlight-bg: color-mix(in srgb, var(--palette-yellow) 40%, transparent);
+
   /* The two text colours a card switches to when a custom colour makes the
      theme's text unreadable (domain/colors.ts `cardInk`). Pure white and
      black, because they are the only pair that reaches 4.5:1 on every

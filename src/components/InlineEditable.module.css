@@ -97,3 +97,34 @@
   outline-offset: 1px;
   border-radius: var(--radius-sm);
 }
+
+/* A styled field's editable box (BD-10), drawn like the textarea above. It
+   grows with its text on its own, so it needs no autosize mirror; an empty
+   box keeps one line of height. */
+.styledField {
+  display: block;
+  width: 100%;
+  margin: calc(var(--space-1) * -1);
+}
+
+.editor {
+  min-height: calc(1lh + 2 * var(--space-1));
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  cursor: text;
+  /* A list header is `select-none` (it is a drag handle); a textarea ignores
+     that, an editable box would inherit it and lose its selection. */
+  user-select: text;
+  -webkit-user-select: text;
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+
+.editor:focus {
+  outline: none;
+}

@@ -545,7 +545,7 @@
 
 /* Out of the way while the title is being typed, so the whole first line
    stays readable. */
-.card:has(.title textarea:focus) .actions {
+.card:has(.title [data-styled-field]:focus) .actions {
   opacity: 0;
   pointer-events: none;
 }

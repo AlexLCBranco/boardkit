@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-15
+- BD-10 — Colour or style only the words you selected in a card or a list title (v0.0.120)
+  Select a few words while typing a card or list title and a small bar over them makes just those red (or any board colour), bold, slanted, underlined, crossed out or highlighted.
 - BD-9 — The name is written "BoardKit" (v0.0.119)
   The browser tab, messages and help now say "BoardKit" and "LinkKit", with a capital K.
 

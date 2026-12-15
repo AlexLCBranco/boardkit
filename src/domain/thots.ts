@@ -1,3 +1,4 @@
+import { cutSegs, segsFor, withTitle, type TextFmt } from "./styledText";
 import type { Card, List } from "./types";
 
 /**
@@ -74,7 +75,8 @@ export function thotPreview(text: string | undefined, max = 28): string {
  * one of its thots boxes. `title` is passed in rather than read from the
  * card, because the move happens mid-edit: the title being cut is the draft
  * in the field, which may not be saved yet. Returns the card unchanged when
- * nothing but whitespace is selected.
+ * nothing but whitespace is selected. `fmt` is the draft's styled words
+ * (domain/styledText.ts): the words left in the title keep their styles.
  */
 export function moveTitleTextToThots(
   card: Card,
@@ -82,10 +84,12 @@ export function moveTitleTextToThots(
   start: number,
   end: number,
   slot: ThotsSlot,
+  fmt?: TextFmt,
 ): Card {
   const { picked, rest } = cutText(title, start, end);
   if (!picked) return card;
+  const kept = withTitle(card, rest, cutSegs(segsFor(title, fmt), start, end));
   return slot === "pregame"
-    ? { ...card, title: rest, description: appendThot(card.description, picked) }
-    : { ...card, title: rest, postgameDescription: appendThot(card.postgameDescription, picked) };
+    ? { ...kept, description: appendThot(card.description, picked) }
+    : { ...kept, postgameDescription: appendThot(card.postgameDescription, picked) };
 }

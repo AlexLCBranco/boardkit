@@ -161,8 +161,8 @@ function CardItemImpl({
   const thotsMoveActions: SelectionAction[] = slots.map((slot) => ({
     label: `Move to ${thotsLabel(slot, singleThots)}`,
     hint: thotPreview(slot === "pregame" ? card.description : card.postgameDescription),
-    onPick: (draft, start, end) => {
-      moveTitleTextToThots(cardId, draft, start, end, slot);
+    onPick: (draft, start, end, segs) => {
+      moveTitleTextToThots(cardId, draft, start, end, slot, segs);
       setThotsSlot(slot);
       setIsDescriptionOpen(true);
     },
@@ -257,7 +257,9 @@ function CardItemImpl({
         {card.status && <StatusBadge status={card.status} />}
         <InlineEditable
           value={card.title}
-          onCommit={(title) => renameCard(cardId, title)}
+          fmt={card.titleFmt}
+          styled
+          onCommit={(title, fmt) => renameCard(cardId, title, fmt)}
           ariaLabel="Card title"
           allowEmpty
           selectionActions={spec.hasThots ? thotsMoveActions : undefined}

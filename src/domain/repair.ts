@@ -1,5 +1,6 @@
 import { createListId } from "./ids";
 import { MAX_CARDS_PER_LIST } from "./limits";
+import { isTextFmt } from "./styledText";
 import { isWebUrl } from "./url";
 import {
   CHECK_MARKS,
@@ -252,6 +253,7 @@ function repairList(key: string, value: Raw, fix: () => void): List {
     singleThots: isBoolean,
     status: oneOf(ITEM_STATUSES),
     url: isWebUrl,
+    titleFmt: isTextFmt,
   }) as unknown as List;
 }
 
@@ -263,5 +265,6 @@ function repairCard(key: string, value: Raw, fix: () => void): Card {
     status: oneOf(ITEM_STATUSES),
     check: oneOf(CHECK_MARKS),
     url: isWebUrl,
+    titleFmt: isTextFmt,
   }) as unknown as Card;
 }

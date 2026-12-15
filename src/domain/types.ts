@@ -17,6 +17,8 @@
  * The `unique symbol` key can never be produced by accident, which is what
  * stops a plain string from being assignable to a branded id.
  */
+import type { TextFmt } from "./styledText";
+
 declare const brand: unique symbol;
 
 type Brand<T, TBrand extends string> = T & { readonly [brand]: TBrand };
@@ -136,6 +138,10 @@ export type BoardBackground =
 export interface Card {
   readonly id: CardId;
   readonly title: string;
+  /** Styled words in the title (domain/styledText.ts, BD-10): the title cut
+      into plain and styled segments. Counts only while its words are exactly
+      `title`. Absent means a plain title, as every older board has. */
+  readonly titleFmt?: TextFmt;
   /** Absent means a normal card, so boards saved before card types existed
       load unchanged. Switching a card back to normal only clears this field;
       everything else on the card is kept. */
@@ -175,6 +181,10 @@ export interface Card {
 export interface List {
   readonly id: ListId;
   readonly title: string;
+  /** Styled words in the title (domain/styledText.ts, BD-10): the title cut
+      into plain and styled segments. Counts only while its words are exactly
+      `title`. Absent means a plain title, as every older board has. */
+  readonly titleFmt?: TextFmt;
   readonly color?: ItemColor;
   readonly icon?: IconKey;
   /** Column width, as a card-line-length control. Undefined means the
