@@ -6,8 +6,8 @@
   left: 0;
   z-index: var(--z-popover);
   display: flex;
-  align-items: center;
-  gap: var(--space-1);
+  flex-direction: column;
+  gap: var(--space-2);
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
@@ -23,6 +23,19 @@
   from {
     opacity: 0;
   }
+}
+
+/* The colours and switches, in one row (the picker opens under it). */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* The custom-colour picker under the row (BD-11), the same one card and
+   list colours use. */
+.picker {
+  padding-bottom: var(--space-1);
 }
 
 .swatch {
@@ -81,3 +94,27 @@
 .button[data-flag="u"] { text-decoration: underline; }
 .button[data-flag="s"] { text-decoration: line-through; }
 .button[data-flag="h"] { background: var(--text-highlight-bg); }
+
+/* The "+" that opens the picker: a spectrum ring, as ColorSwatchPicker's. */
+.custom {
+  display: grid;
+  place-items: center;
+  background: conic-gradient(
+    var(--palette-red),
+    var(--palette-yellow),
+    var(--palette-green),
+    var(--palette-teal),
+    var(--palette-blue),
+    var(--palette-purple),
+    var(--palette-red)
+  );
+  color: var(--text-primary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  text-shadow: 0 0 3px var(--surface-sunken), 0 0 3px var(--surface-sunken);
+}
+
+.custom[aria-expanded="true"] {
+  outline: 2px solid var(--text-primary);
+}

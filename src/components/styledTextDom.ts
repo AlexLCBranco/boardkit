@@ -10,6 +10,7 @@
  * the two always look alike.
  */
 
+import { isHexColor } from "../domain/colors";
 import { cleanStyle, normalizeSegs, segText, STYLE_FLAGS, type Seg, type TextStyle } from "../domain/styledText";
 
 import styles from "./StyledText.module.css";
@@ -22,6 +23,12 @@ export function styleAttributes(style: TextStyle): Record<string, string> {
   if (style.c) attributes["data-c"] = style.c;
   for (const flag of STYLE_FLAGS) if (style[flag]) attributes[`data-${flag}`] = "";
   return attributes;
+}
+
+/** A hex colour (BD-11) has no rule of its own in StyledText.module.css, so
+    it rides on the span as `--styled-color`; a palette colour needs none. */
+export function styleVars(style: TextStyle): Record<string, string> | undefined {
+  return style.c && isHexColor(style.c) ? { "--styled-color": style.c } : undefined;
 }
 
 function styleFromElement(element: Element): TextStyle | undefined {
@@ -50,6 +57,7 @@ export function renderSegs(root: HTMLElement, segs: readonly Seg[]): void {
         const span = doc.createElement("span");
         span.className = STYLED_CLASS;
         for (const [name, value] of Object.entries(styleAttributes(style))) span.setAttribute(name, value);
+        for (const [name, value] of Object.entries(styleVars(style) ?? {})) span.style.setProperty(name, value);
         span.textContent = line;
         root.appendChild(span);
       });

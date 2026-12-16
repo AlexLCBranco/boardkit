@@ -1,7 +1,8 @@
 /* Styled words in a title (BD-10). One class, and the style as data
    attributes set by components/styledTextDom.ts, so the editable box and the
    title shown when not editing draw a style the same way. Colours are the
-   board's palette (tokens.css), the same in both themes. */
+   board's palette (tokens.css), the same in both themes, or a hex the user
+   picked (set on the span by styledTextDom.ts). */
 
 .styled[data-c="slate"] { color: var(--palette-slate); }
 .styled[data-c="red"] { color: var(--palette-red); }
@@ -11,6 +12,8 @@
 .styled[data-c="teal"] { color: var(--palette-teal); }
 .styled[data-c="blue"] { color: var(--palette-blue); }
 .styled[data-c="purple"] { color: var(--palette-purple); }
+/* Any other colour (BD-11) is a hex the span carries as --styled-color. */
+.styled[data-c^="#"] { color: var(--styled-color); }
 
 /* One step bolder than the text around it, so it shows in a list title
    that is already semibold as well as in a card title. */

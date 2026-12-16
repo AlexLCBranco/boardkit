@@ -16,7 +16,7 @@ import {
 
 import { SelectionMenu } from "./SelectionMenu";
 import { StyleBar } from "./StyleBar";
-import { readSegsFromDom, renderSegs, selectionOffsets, selectOffsets, STYLED_CLASS, styleAttributes } from "./styledTextDom";
+import { readSegsFromDom, renderSegs, selectionOffsets, selectOffsets, STYLED_CLASS, styleAttributes, styleVars } from "./styledTextDom";
 import { useClickAway } from "./useClickAway";
 
 import styles from "./InlineEditable.module.css";
@@ -127,6 +127,10 @@ export function InlineEditable({
   // The style bar over selected words in a styled field, while there are some.
   const [bar, setBar] = useState<StyleBarAt | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  // While the bar's custom-colour picker is open (BD-11) the focus may be in
+  // the picker, so the selection is gone from the box: these are the words
+  // it colours, held from when it opened. The edit stays open meanwhile.
+  const pickingRef = useRef<{ start: number; end: number } | null>(null);
 
   useEffect(() => {
     if (isEditing) return;
@@ -208,6 +212,8 @@ export function InlineEditable({
     const el = editorRef.current;
     if (!el) return;
     const update = () => {
+      // The picker holds the bar on its words (see pickingRef).
+      if (pickingRef.current) return;
       const selection = document.getSelection();
       const offsets = selectionOffsets(el);
       if (!selection || selection.rangeCount === 0 || document.activeElement !== el || !offsets || offsets.start === offsets.end) {
@@ -233,6 +239,7 @@ export function InlineEditable({
 
   function startEditing() {
     endedRef.current = false;
+    pickingRef.current = null;
     setDraft(value);
     setSegs(segsFor(value, fmt));
     setIsEditing(true);
@@ -258,12 +265,30 @@ export function InlineEditable({
   /** One change from the style bar or a shortcut, to the selected words. */
   function applyChange(change: StyleChange) {
     const el = editorRef.current;
-    const offsets = el ? selectionOffsets(el) : null;
+    const held = pickingRef.current;
+    const offsets = held ?? (el ? selectionOffsets(el) : null);
     if (!el || !offsets || offsets.start === offsets.end) return;
     const next = applyStyle(segs, offsets.start, offsets.end, change);
     renderSegs(el, next);
-    selectOffsets(el, offsets.start, offsets.end);
+    // With the picker open the focus stays there; the words are selected
+    // again when it closes.
+    if (!held) selectOffsets(el, offsets.start, offsets.end);
     setSegs(next);
+  }
+
+  /** The bar's picker opened (hold the selected words) or closed (select
+      them again in the box, which shows the bar there as before). */
+  function handlePickerOpenChange(open: boolean) {
+    const el = editorRef.current;
+    if (open) {
+      if (bar) pickingRef.current = { start: bar.start, end: bar.end };
+      return;
+    }
+    const held = pickingRef.current;
+    pickingRef.current = null;
+    if (!el || !held || endedRef.current) return;
+    el.focus();
+    selectOffsets(el, held.start, held.end);
   }
 
   function closeMenu() {
@@ -388,7 +413,7 @@ export function InlineEditable({
           </a>
         );
       return style ? (
-        <span key={index} className={STYLED_CLASS} {...styleAttributes(style)}>
+        <span key={index} className={STYLED_CLASS} style={styleVars(style)} {...styleAttributes(style)}>
           {node}
         </span>
       ) : (
@@ -482,11 +507,19 @@ export function InlineEditable({
           data-styled-field=""
           onInput={readEditor}
           onBlur={() => {
-            if (!menuOpenRef.current) commit();
+            if (!menuOpenRef.current && !pickingRef.current) commit();
           }}
           onContextMenu={openMenu}
           // As the textarea's below: a press in the field must not start a drag.
-          onPointerDown={(event) => event.stopPropagation()}
+          // A press back in the words while the bar's picker is open closes
+          // the bar (and its picker); selecting words shows a new one.
+          onPointerDown={(event) => {
+            event.stopPropagation();
+            if (pickingRef.current) {
+              pickingRef.current = null;
+              setBar(null);
+            }
+          }}
           onKeyDown={handleKeyDown}
           // A paste comes in as plain text: styles only come from the bar.
           onPaste={(event) => {
@@ -496,7 +529,13 @@ export function InlineEditable({
           onDrop={(event) => event.preventDefault()}
         />
         {bar && (
-          <StyleBar at={bar.at} active={styleOfRange(segs, bar.start, bar.end)} onChange={applyChange} barRef={barRef} />
+          <StyleBar
+            at={bar.at}
+            active={styleOfRange(segs, bar.start, bar.end)}
+            onChange={applyChange}
+            onPickerOpenChange={handlePickerOpenChange}
+            barRef={barRef}
+          />
         )}
         {selectionMenu}
       </span>

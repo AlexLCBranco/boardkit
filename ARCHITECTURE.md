@@ -1540,3 +1540,24 @@ underlined, struck through or highlighted.
   style as data attributes drawn by `StyledText.module.css`, the same markup
   in the box and in the title shown, so the two always match.
 - Thots fields and the board name stay plain textareas.
+
+## Any colour for styled words (2026-12-16, v0.0.121, BD-11)
+
+- **A styled colour is an `ItemColor`.** `TextStyle.c` takes one of the 8 by
+  name or a `#rrggbb` hex, checked by `knownColor` (the same check card and
+  list colours use), so save, load, repair, copy, duplicate and export all keep
+  a hex and drop anything else, as before. A palette colour is drawn by its
+  `data-c` rule; a hex has no rule of its own, so the span also carries it as
+  `--styled-color` (`styleVars`) and one `[data-c^="#"]` rule draws it.
+- **The bar's picker holds the words.** "Pick any colour" opens
+  `CustomColorPicker` inside `StyleBar`. Its shade area and hex box take the
+  focus, which would end the edit and lose the selection, so the bar reports
+  `onPickerOpenChange` and `InlineEditable` keeps the selected offsets in
+  `pickingRef`: blur doesn't commit, the bar stays put, changes go to the held
+  words, and closing the picker puts the focus and selection back. A drag
+  shows live on the words (the edit is local, nothing is saved per move); only
+  where it stopped joins the recent colours.
+- **The host chooses the first colours.** `store/styleBarColorsStore.ts`:
+  `null` shows the board's 8; the packaged whiteboard board calls
+  `setStyleBarColors([...hexes])` (exported from `app/whiteboard/`) to show its
+  own colours instead. Page state, never saved in a board.

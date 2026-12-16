@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { accentCss, isHexColor } from "../domain/colors";
 import { PALETTE_COLORS, type HexColor, type ItemColor } from "../domain/types";
+import { startingColor } from "./colorStart";
 import { CustomColorPicker } from "./CustomColorPicker";
 import styles from "./ColorSwatchPicker.module.css";
 
@@ -24,21 +25,6 @@ interface ColorSwatchPickerProps {
       being undefined; a host whose choice is something else entirely (a
       background image) says otherwise, so no swatch looks selected wrongly. */
   readonly noneIsSelected?: boolean;
-}
-
-/**
- * What the custom picker opens on: the colour already on the item, else a
- * neutral starting point. A palette colour is resolved through the CSS
- * custom property that defines it, so the palette stays defined in one place
- * (tokens.css) rather than being copied into a table here.
- */
-function startingColor(value: ItemColor | undefined): HexColor {
-  if (value !== undefined && isHexColor(value)) {
-    return value;
-  }
-  const source = value === undefined ? "--accent" : `--palette-${value}`;
-  const resolved = getComputedStyle(document.documentElement).getPropertyValue(source).trim();
-  return (/^#[0-9a-f]{6}$/i.test(resolved) ? resolved.toLowerCase() : "#748ffc") as HexColor;
 }
 
 /**

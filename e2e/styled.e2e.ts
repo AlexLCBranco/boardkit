@@ -136,3 +136,49 @@ test.describe('BD-10: style only the selected words of a title', () => {
     await expect(page.getByRole('button', { name: 'Card title' }).first()).toBeVisible()
   })
 })
+
+test.describe('BD-11: selected words can take any colour', () => {
+  test('pick a colour of your own for a few words; a reload keeps it', async ({ page }) => {
+    await openBoard(page)
+    const card = await addCard(listAt(page, 0), 'Dodgers win big')
+
+    await selectStart(page, card.getByRole('button', { name: 'Card title' }), 'Dodgers'.length)
+    await bar(page).getByRole('button', { name: 'Pick any colour' }).click()
+    // Typing in the picker takes the focus from the title; the edit stays open.
+    const hex = bar(page).getByRole('textbox', { name: 'Hex colour' })
+    await hex.fill('#ff6600')
+    await expect(page.locator('[data-styled-field] [data-c="#ff6600"]')).toHaveText('Dodgers')
+    await hex.press('Enter')
+    // The picker closes and the same words are selected again in the title.
+    await expect(page.locator('[data-styled-field]')).toBeFocused()
+    await expect(bar(page).getByRole('button', { name: 'Take off #ff6600' })).toHaveAttribute('aria-pressed', 'true')
+    await page.keyboard.press('Enter')
+
+    await page.reload()
+    const again = listAt(page, 0).locator('[data-card-id]').filter({ hasText: 'Dodgers win big' })
+    const words = again.locator('[data-card-title] [data-c="#ff6600"]')
+    await expect(words).toHaveText('Dodgers')
+    expect(await words.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(255, 102, 0)')
+    await expect(again.getByRole('button', { name: 'Card title' })).toHaveText('Dodgers win big')
+
+    // The colour is now one of the recent ones, one press away on other words.
+    await selectStart(page, again.getByRole('button', { name: 'Card title' }), 'Dodgers win'.length)
+    await expect(bar(page).getByRole('button', { name: 'Make #ff6600' })).toBeVisible()
+  })
+
+  test('a press in the colour area keeps the edit open; Escape closes the picker', async ({ page }) => {
+    await openBoard(page)
+    const card = await addCard(listAt(page, 0), 'Rams by seven')
+
+    await selectStart(page, card.getByRole('button', { name: 'Card title' }), 'Rams'.length)
+    await bar(page).getByRole('button', { name: 'Pick any colour' }).click()
+    await bar(page).getByRole('slider', { name: 'Color' }).click({ position: { x: 20, y: 20 } })
+    await expect(page.locator('[data-styled-field]')).toBeVisible()
+    await expect(page.locator('[data-styled-field] [data-c^="#"]')).toHaveText('Rams')
+    await page.keyboard.press('Escape')
+    await expect(bar(page).getByRole('slider', { name: 'Color' })).toHaveCount(0)
+    await expect(page.locator('[data-styled-field]')).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(card.locator('[data-card-title] [data-c^="#"]')).toHaveText('Rams')
+  })
+})

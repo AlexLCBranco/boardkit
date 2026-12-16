@@ -12,13 +12,15 @@
  * title plain again instead of styling the wrong words.
  *
  * The segment format is CalendarKit's styled notes' (CK-56), so the gauntlet
- * whiteboard sees one shape for styled text whichever kit drew it; only the
- * colours differ, here the board's own palette.
+ * whiteboard sees one shape for styled text whichever kit drew it. A colour
+ * is one of the board's 8 by name or any `#rrggbb` hex (BD-11), the same
+ * kinds card and list colours use.
  *
  * Pure: no React, no DOM. Offsets are in UTF-16 code units, as a string's.
  */
 
-import { PALETTE_COLORS, type PaletteColor } from "./types";
+import { knownColor } from "./colors";
+import type { ItemColor } from "./types";
 
 /** The switches a style can turn on, besides a colour: bold, italic,
     underline, strikethrough, highlight. */
@@ -27,7 +29,7 @@ export type StyleFlag = (typeof STYLE_FLAGS)[number];
 
 /** A segment's style: only what is on is written. */
 export interface TextStyle {
-  readonly c?: PaletteColor;
+  readonly c?: ItemColor;
   readonly b?: 1;
   readonly i?: 1;
   readonly u?: 1;
@@ -44,7 +46,7 @@ export type TextFmt = readonly Seg[];
 /** One change made from the style bar: a colour (null takes it off), or a
     switch turned on or off. */
 export type StyleChange =
-  | { readonly kind: "color"; readonly color: PaletteColor | null }
+  | { readonly kind: "color"; readonly color: ItemColor | null }
   | { readonly kind: "flag"; readonly flag: StyleFlag; readonly on: boolean };
 
 export const segText = (seg: Seg): string => (typeof seg === "string" ? seg : seg[0]);
@@ -55,13 +57,14 @@ const textOf = (segs: readonly Seg[]): string => segs.map(segText).join("");
 const styleKey = (style: TextStyle | undefined): string =>
   style ? `${style.c ?? ""}${STYLE_FLAGS.filter((flag) => style[flag]).join("")}` : "";
 
-/** A style, checked: a known colour and switches set to 1; anything else is
-    dropped. `undefined` when nothing is on. */
+/** A style, checked: a known colour (one of the 8, or a hex made
+    `#rrggbb`) and switches set to 1; anything else is dropped. `undefined` when nothing is on. */
 export function cleanStyle(value: unknown): TextStyle | undefined {
   if (!value || typeof value !== "object") return undefined;
   const raw = value as Record<string, unknown>;
-  const style: { c?: PaletteColor } & Partial<Record<StyleFlag, 1>> = {};
-  if (PALETTE_COLORS.some((color) => color === raw.c)) style.c = raw.c as PaletteColor;
+  const style: { c?: ItemColor } & Partial<Record<StyleFlag, 1>> = {};
+  const color = knownColor(raw.c);
+  if (color) style.c = color;
   for (const flag of STYLE_FLAGS) if (raw[flag]) style[flag] = 1;
   return styleKey(style) ? style : undefined;
 }
@@ -153,7 +156,7 @@ export function trimSegs(segs: readonly Seg[]): Seg[] {
 }
 
 function changed(style: TextStyle | undefined, change: StyleChange): TextStyle | undefined {
-  const next: { c?: PaletteColor } & Partial<Record<StyleFlag, 1>> = { ...style };
+  const next: { c?: ItemColor } & Partial<Record<StyleFlag, 1>> = { ...style };
   if (change.kind === "color") {
     if (change.color) next.c = change.color;
     else delete next.c;
@@ -182,7 +185,7 @@ export function styleOfRange(segs: readonly Seg[], start: number, end: number): 
   const parts = sliceSegs(segs, start, end).filter((seg) => segText(seg).trim());
   if (parts.length === 0) return {};
   const styles = parts.map(segStyle);
-  const result: { c?: PaletteColor } & Partial<Record<StyleFlag, 1>> = {};
+  const result: { c?: ItemColor } & Partial<Record<StyleFlag, 1>> = {};
   const color = styles[0]?.c;
   if (color && styles.every((style) => style?.c === color)) result.c = color;
   for (const flag of STYLE_FLAGS) if (styles.every((style) => style?.[flag])) result[flag] = 1;

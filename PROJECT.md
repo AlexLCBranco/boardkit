@@ -1,6 +1,6 @@
 # BoardKit — project summary
 
-_Last updated: 2026-12-15, v0.0.120_
+_Last updated: 2026-12-16, v0.0.121_
 
 ## What it is
 
@@ -28,6 +28,10 @@ normalised state.
 
 ## What works now
 
+- Words selected in a card or list title can take any colour: the bar's
+  "+" opens the same colour picker cards and lists have, and recent
+  colours sit beside the 8. The gauntlet whiteboard can give the bar its
+  own colours (`setStyleBarColors`) (v0.0.121, BD-11)
 - Select a few words while typing a card or list title: a small bar over
   them makes just those words one of the board's colours, bold, italic,
   underlined, struck through or highlighted (Ctrl+B / I / U work too).

@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-16
+- BD-11 — Selected words can take any colour, not only the board's 8 (v0.0.121)
+  The bar over selected words in a card or list title now has a "+" to pick any colour, and your recent colours sit beside it.
+
 ## 2026-12-15
 - BD-10 — Colour or style only the words you selected in a card or a list title (v0.0.120)
   Select a few words while typing a card or list title and a small bar over them makes just those red (or any board colour), bold, slanted, underlined, crossed out or highlighted.
