@@ -1,5 +1,6 @@
 .switcher {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: var(--space-1);
 }
@@ -8,6 +9,15 @@
   font-size: var(--font-size-lg);
   font-weight: var(--weight-bold);
   line-height: var(--line-tight);
+}
+
+/* Shown, a long name takes two lines at most and ends in "…", so the header
+   stays low in a narrow window. A click to rename shows all of it. */
+.name[data-inline-display] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .trigger {

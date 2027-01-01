@@ -38,11 +38,10 @@ export function App() {
         <StartFreshNotice />
       </div>
       <main className={styles.main}>
-        <BoardCanvas />
+        <BoardCanvas footer={<VersionBadge />} />
       </main>
       <TrashFullDialog />
       <SyncToasts />
-      <VersionBadge />
       <Toaster position="bottom-center" theme={theme} />
     </div>
   );

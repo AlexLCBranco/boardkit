@@ -64,6 +64,14 @@
   will-change: scroll-position;
 }
 
+/* The row under the lists (the app's version): as low as its text. */
+.footer {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  padding: 0 var(--space-2);
+}
+
 .rail {
   display: flex;
   align-items: flex-start;

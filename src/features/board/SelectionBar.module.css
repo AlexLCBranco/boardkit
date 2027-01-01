@@ -9,6 +9,10 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  /* As wide as its buttons. Left alone, a box that starts at the middle of
+     the window only gets the half right of it, and its words wrap. */
+  width: max-content;
+  white-space: nowrap;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);

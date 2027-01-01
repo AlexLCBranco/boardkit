@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2027-01-01
+- BD-12 — Smaller screens and split screen (v0.0.122)
+  Every page fits your 1280 x 1024 monitor and half a screen: the version number has its own corner and covers nothing, the bar over picked cards stays on one line, search results always show the card, and a very long board name stops at two lines.
+
 ## 2026-12-23
 
 ### Internal

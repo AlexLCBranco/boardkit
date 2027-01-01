@@ -1,6 +1,6 @@
 # BoardKit — project summary
 
-_Last updated: 2026-12-16, v0.0.121_
+_Last updated: 2027-01-01, v0.0.122_
 
 ## What it is
 
@@ -28,6 +28,10 @@ normalised state.
 
 ## What works now
 
+- Every page, menu and panel fits a 1280 x 1024 monitor, half of a big
+  screen (960 wide) and half of a small one (640 wide). A test opens all of
+  them at nine window sizes and fails when something is cut or covered.
+  What gives way at each size: `docs/NARROW.md` (v0.0.122, BD-12)
 - Words selected in a card or list title can take any colour: the bar's
   "+" opens the same colour picker cards and lists have, and recent
   colours sit beside the 8. The gauntlet whiteboard can give the bar its

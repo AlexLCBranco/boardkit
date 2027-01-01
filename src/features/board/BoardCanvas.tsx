@@ -1,5 +1,5 @@
 import { SortableContext, horizontalListSortingStrategy } from "@dnd-kit/sortable";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 import { Composer } from "../../components/Composer";
 import { useIsReadOnly } from "../../store/recoveryStore";
@@ -34,8 +34,12 @@ import { ZoomControls } from "./ZoomControls";
  * without a ref being threaded through the tree. The toolbar sits outside
  * that container, in its own fixed-height row, so it never scrolls out of
  * view with the lists.
+ *
+ * `footer` is a thin row of its own under the lists, still on the board's
+ * background: the app puts its version there, where it can never lie over a
+ * list however small the window is. An embedded board passes none.
  */
-export function BoardCanvas() {
+export function BoardCanvas({ footer }: { readonly footer?: ReactNode }) {
   const listOrder = useListOrder();
   const readOnly = useIsReadOnly();
   const [zoom, setZoom] = useState(1);
@@ -68,6 +72,7 @@ export function BoardCanvas() {
           </div>
         </BoardDragContext>
       </div>
+      {footer && <div className={styles.footer}>{footer}</div>}
       <div ref={marqueeRef} className={styles.marquee} aria-hidden="true" />
       <SelectionBar />
       <LinkPromptHost />

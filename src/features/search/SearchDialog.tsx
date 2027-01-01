@@ -96,9 +96,11 @@ function SearchPanel({ onDone }: { readonly onDone: () => void }) {
             className="flex-col items-start gap-0.5"
           >
             <span className="flex w-full min-w-0 items-baseline gap-1.5">
-              <span className="shrink-0 font-medium">{hit.boardName}</span>
+              {/* The card is what was looked for: a long board or list name
+                  gives way to it, never more than a third of the row. */}
+              <span className="max-w-1/3 shrink-0 truncate font-medium">{hit.boardName}</span>
               <span className="text-muted-foreground">·</span>
-              <span className="shrink-0 text-muted-foreground">
+              <span className="max-w-1/3 shrink-0 truncate text-muted-foreground">
                 {hit.listTitle || "Untitled list"}
               </span>
               <span className="text-muted-foreground">·</span>

@@ -1561,3 +1561,19 @@ underlined, struck through or highlighted.
   `null` shows the board's 8; the packaged whiteboard board calls
   `setStyleBarColors([...hexes])` (exported from `app/whiteboard/`) to show its
   own colours instead. Page state, never saved in a board.
+
+## Smaller windows (2027-01-01, v0.0.122, BD-12)
+
+- **No width steps.** The board scrolls sideways by design and its lists keep
+  their own width, so a narrower window shows fewer lists and nothing else has
+  to change: there are no breakpoints. What had to be fixed was chrome sized by
+  its text: search results, the selection bar, the board's name.
+- **The version has a row, not a corner.** `BoardCanvas` takes a `footer`, a thin
+  row under the scroll area on the board's own background; `App` passes
+  `VersionBadge`. A fixed badge lay over the scroll bar, and over the last list
+  when the lists just fill the window. It costs the lists about 14 px. Embedded
+  boards and the whiteboard pass none and are unchanged.
+- **The walk.** `e2e/narrow.e2e.ts` opens every page, menu and panel of a full
+  board (`e2e/busyBoard.ts`) at every size in `docs/NARROW.md`, and `e2e/fit.ts`
+  lists what does not fit. Boxes are compared inside one floating layer only: a
+  menu covers the page on purpose. A new page goes on the walk's `PAGES` list.
